@@ -1,0 +1,64 @@
+# Missingness simulation and spatial imputation configuration
+# Owner: Member 2 (Missingness Simulation and Imputation)
+#
+# NOTE: Chowdhury et al. (2026) leave several algorithmic details unspecified
+# (exact masking pattern, no-imputation deletion scope, KNN k/weighting, and
+# Kriging variogram/projection). All defaults below are explicit, configurable
+# implementation assumptions.
+
+missingness:
+  # Provisional interpretation of Results tables: 90%, 60%, 30% DATA AVAILABILITY
+  # (NOT 90%, 60%, 30% missingness).
+  availability_levels: [0.9, 0.6, 0.3]
+  imputation_methods: ["none", "mean", "knn", "kriging"]
+  seed: 42  # engineering default; paper numeric seed is unspecified
+
+  masking:
+    # "observed_subset": retain `availability` fraction of originally observed rows
+    # "overall_dataset": target `availability` fraction of total rows (capped at observed)
+    availability_target_mode: "observed_subset"
+    # "random" (uniform random over originally observed) or "block" (contiguous hourly gaps)
+    pattern: "random"
+    stratify_by_sensor: true
+    block_min_hours: 4
+    block_max_hours: 24
+
+  imputation:
+    none:
+      # "drop_missing_pm25_rows" | "drop_any_feature_na_rows" | "keep_na"
+      deletion_policy: "drop_missing_pm25_rows"
+
+    mean:
+      # "timestamp" (matching UTC timestamp across sensors) | "hour_of_day" | "sensor_hour_of_day"
+      grouping_key: "timestamp"
+      # Paper specifies >= 50% of sensors must have known values
+      min_sensor_fraction: 0.5
+
+    knn:
+      # Unresolved in paper; configurable engineering defaults:
+      k: 3
+      # "inverse_distance" | "uniform"
+      weighting: "inverse_distance"
+      power: 1.0
+      distance_epsilon_km: 1.0e-6
+      zero_distance_policy: "exact_mean"  # "exact_mean" | "epsilon"
+      min_neighbors: 1
+      tie_handling: "deterministic_sensor_id"
+
+    kriging:
+      # Unresolved in paper; configurable Ordinary Kriging defaults:
+      # "spherical" | "exponential" | "gaussian"
+      variogram_model: "spherical"
+      # "pooled_empirical_ols" | "per_timestamp_ols"
+      variogram_fitting: "pooled_empirical_ols"
+      # "local_tangent_km" | "latlon_deg"
+      projection: "local_tangent_km"
+      # "per_timestamp"
+      temporal_handling: "per_timestamp"
+      # "all" or integer max_neighbors
+      neighborhood: "all"
+      max_neighbors: null
+      min_observations: 3
+      variogram_n_lags: 8
+      regularization: 1.0e-6
+      clip_non_negative: true

@@ -1,0 +1,1756 @@
+{
+  "purpose": "Synthetic software-integration diagnostics ONLY (not research results).",
+  "dataset_path": "data/synthetic/synthetic_pm25_90d.csv",
+  "seed": 42,
+  "conditions": [
+    {
+      "method": "none",
+      "original_availability": 0.948495,
+      "requested_availability": 0.9,
+      "achieved_overall_availability": 0.853704,
+      "achieved_observed_availability": 0.900061,
+      "originally_missing_count": 890,
+      "artificially_masked_count": 1638,
+      "imputed_count": 0,
+      "remaining_missing_count": 0,
+      "dropped_missing_count": 2528,
+      "estimator_observations_summary": {
+        "total_imputed_rows": 0,
+        "min_observations_used": 0,
+        "mean_observations_used": 0.0,
+        "max_observations_used": 0
+      },
+      "estimator_meta": {
+        "method": "none",
+        "deletion_policy": "drop_missing_pm25_rows",
+        "rows_before": 17280,
+        "rows_after": 14752,
+        "rows_removed": 2528,
+        "imputed_count": 0
+      },
+      "per_sensor_mask": {
+        "PA_SYN_01": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 206,
+          "remaining_available": 1856,
+          "achieved_overall_availability": 0.859259,
+          "achieved_observed_availability": 0.900097,
+          "original_availability": 0.95463
+        },
+        "PA_SYN_02": {
+          "total_rows": 2160,
+          "originally_observed": 2044,
+          "originally_missing": 116,
+          "artificially_masked": 204,
+          "remaining_available": 1840,
+          "achieved_overall_availability": 0.851852,
+          "achieved_observed_availability": 0.900196,
+          "original_availability": 0.946296
+        },
+        "PA_SYN_03": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 205,
+          "remaining_available": 1842,
+          "achieved_overall_availability": 0.852778,
+          "achieved_observed_availability": 0.899853,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_04": {
+          "total_rows": 2160,
+          "originally_observed": 2043,
+          "originally_missing": 117,
+          "artificially_masked": 204,
+          "remaining_available": 1839,
+          "achieved_overall_availability": 0.851389,
+          "achieved_observed_availability": 0.900147,
+          "original_availability": 0.945833
+        },
+        "PA_SYN_05": {
+          "total_rows": 2160,
+          "originally_observed": 2050,
+          "originally_missing": 110,
+          "artificially_masked": 205,
+          "remaining_available": 1845,
+          "achieved_overall_availability": 0.854167,
+          "achieved_observed_availability": 0.9,
+          "original_availability": 0.949074
+        },
+        "PA_SYN_06": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 205,
+          "remaining_available": 1842,
+          "achieved_overall_availability": 0.852778,
+          "achieved_observed_availability": 0.899853,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_07": {
+          "total_rows": 2160,
+          "originally_observed": 2035,
+          "originally_missing": 125,
+          "artificially_masked": 203,
+          "remaining_available": 1832,
+          "achieved_overall_availability": 0.848148,
+          "achieved_observed_availability": 0.900246,
+          "original_availability": 0.94213
+        },
+        "PA_SYN_08": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 206,
+          "remaining_available": 1856,
+          "achieved_overall_availability": 0.859259,
+          "achieved_observed_availability": 0.900097,
+          "original_availability": 0.95463
+        }
+      },
+      "per_sensor_imputation": {
+        "PA_SYN_01": {
+          "retained_rows": 1856,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        },
+        "PA_SYN_02": {
+          "retained_rows": 1840,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        },
+        "PA_SYN_03": {
+          "retained_rows": 1842,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        },
+        "PA_SYN_04": {
+          "retained_rows": 1839,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        },
+        "PA_SYN_05": {
+          "retained_rows": 1845,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        },
+        "PA_SYN_06": {
+          "retained_rows": 1842,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        },
+        "PA_SYN_07": {
+          "retained_rows": 1832,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        },
+        "PA_SYN_08": {
+          "retained_rows": 1856,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        }
+      }
+    },
+    {
+      "method": "mean",
+      "original_availability": 0.948495,
+      "requested_availability": 0.9,
+      "achieved_overall_availability": 0.853704,
+      "achieved_observed_availability": 0.900061,
+      "originally_missing_count": 890,
+      "artificially_masked_count": 1638,
+      "imputed_count": 2513,
+      "remaining_missing_count": 15,
+      "dropped_missing_count": 0,
+      "estimator_observations_summary": {
+        "total_imputed_rows": 2513,
+        "min_observations_used": 4,
+        "mean_observations_used": 6.004,
+        "max_observations_used": 7
+      },
+      "estimator_meta": {
+        "method": "mean",
+        "grouping_key": "timestamp",
+        "min_sensor_fraction": 0.5,
+        "imputed_count": 2513,
+        "skipped_below_threshold": 15
+      },
+      "per_sensor_mask": {
+        "PA_SYN_01": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 206,
+          "remaining_available": 1856,
+          "achieved_overall_availability": 0.859259,
+          "achieved_observed_availability": 0.900097,
+          "original_availability": 0.95463
+        },
+        "PA_SYN_02": {
+          "total_rows": 2160,
+          "originally_observed": 2044,
+          "originally_missing": 116,
+          "artificially_masked": 204,
+          "remaining_available": 1840,
+          "achieved_overall_availability": 0.851852,
+          "achieved_observed_availability": 0.900196,
+          "original_availability": 0.946296
+        },
+        "PA_SYN_03": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 205,
+          "remaining_available": 1842,
+          "achieved_overall_availability": 0.852778,
+          "achieved_observed_availability": 0.899853,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_04": {
+          "total_rows": 2160,
+          "originally_observed": 2043,
+          "originally_missing": 117,
+          "artificially_masked": 204,
+          "remaining_available": 1839,
+          "achieved_overall_availability": 0.851389,
+          "achieved_observed_availability": 0.900147,
+          "original_availability": 0.945833
+        },
+        "PA_SYN_05": {
+          "total_rows": 2160,
+          "originally_observed": 2050,
+          "originally_missing": 110,
+          "artificially_masked": 205,
+          "remaining_available": 1845,
+          "achieved_overall_availability": 0.854167,
+          "achieved_observed_availability": 0.9,
+          "original_availability": 0.949074
+        },
+        "PA_SYN_06": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 205,
+          "remaining_available": 1842,
+          "achieved_overall_availability": 0.852778,
+          "achieved_observed_availability": 0.899853,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_07": {
+          "total_rows": 2160,
+          "originally_observed": 2035,
+          "originally_missing": 125,
+          "artificially_masked": 203,
+          "remaining_available": 1832,
+          "achieved_overall_availability": 0.848148,
+          "achieved_observed_availability": 0.900246,
+          "original_availability": 0.94213
+        },
+        "PA_SYN_08": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 206,
+          "remaining_available": 1856,
+          "achieved_overall_availability": 0.859259,
+          "achieved_observed_availability": 0.900097,
+          "original_availability": 0.95463
+        }
+      },
+      "per_sensor_imputation": {
+        "PA_SYN_01": {
+          "imputed_count": 302,
+          "remaining_missing": 2
+        },
+        "PA_SYN_02": {
+          "imputed_count": 318,
+          "remaining_missing": 2
+        },
+        "PA_SYN_03": {
+          "imputed_count": 317,
+          "remaining_missing": 1
+        },
+        "PA_SYN_04": {
+          "imputed_count": 319,
+          "remaining_missing": 2
+        },
+        "PA_SYN_05": {
+          "imputed_count": 314,
+          "remaining_missing": 1
+        },
+        "PA_SYN_06": {
+          "imputed_count": 316,
+          "remaining_missing": 2
+        },
+        "PA_SYN_07": {
+          "imputed_count": 326,
+          "remaining_missing": 2
+        },
+        "PA_SYN_08": {
+          "imputed_count": 301,
+          "remaining_missing": 3
+        }
+      }
+    },
+    {
+      "method": "knn",
+      "original_availability": 0.948495,
+      "requested_availability": 0.9,
+      "achieved_overall_availability": 0.853704,
+      "achieved_observed_availability": 0.900061,
+      "originally_missing_count": 890,
+      "artificially_masked_count": 1638,
+      "imputed_count": 2528,
+      "remaining_missing_count": 0,
+      "dropped_missing_count": 0,
+      "estimator_observations_summary": {
+        "total_imputed_rows": 2528,
+        "min_observations_used": 3,
+        "mean_observations_used": 3.0,
+        "max_observations_used": 3
+      },
+      "estimator_meta": {
+        "method": "knn",
+        "k": 3,
+        "weighting": "inverse_distance",
+        "power": 1.0,
+        "zero_distance_policy": "exact_mean",
+        "min_neighbors": 1,
+        "imputed_count": 2528,
+        "skipped_insufficient_neighbors": 0
+      },
+      "per_sensor_mask": {
+        "PA_SYN_01": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 206,
+          "remaining_available": 1856,
+          "achieved_overall_availability": 0.859259,
+          "achieved_observed_availability": 0.900097,
+          "original_availability": 0.95463
+        },
+        "PA_SYN_02": {
+          "total_rows": 2160,
+          "originally_observed": 2044,
+          "originally_missing": 116,
+          "artificially_masked": 204,
+          "remaining_available": 1840,
+          "achieved_overall_availability": 0.851852,
+          "achieved_observed_availability": 0.900196,
+          "original_availability": 0.946296
+        },
+        "PA_SYN_03": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 205,
+          "remaining_available": 1842,
+          "achieved_overall_availability": 0.852778,
+          "achieved_observed_availability": 0.899853,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_04": {
+          "total_rows": 2160,
+          "originally_observed": 2043,
+          "originally_missing": 117,
+          "artificially_masked": 204,
+          "remaining_available": 1839,
+          "achieved_overall_availability": 0.851389,
+          "achieved_observed_availability": 0.900147,
+          "original_availability": 0.945833
+        },
+        "PA_SYN_05": {
+          "total_rows": 2160,
+          "originally_observed": 2050,
+          "originally_missing": 110,
+          "artificially_masked": 205,
+          "remaining_available": 1845,
+          "achieved_overall_availability": 0.854167,
+          "achieved_observed_availability": 0.9,
+          "original_availability": 0.949074
+        },
+        "PA_SYN_06": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 205,
+          "remaining_available": 1842,
+          "achieved_overall_availability": 0.852778,
+          "achieved_observed_availability": 0.899853,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_07": {
+          "total_rows": 2160,
+          "originally_observed": 2035,
+          "originally_missing": 125,
+          "artificially_masked": 203,
+          "remaining_available": 1832,
+          "achieved_overall_availability": 0.848148,
+          "achieved_observed_availability": 0.900246,
+          "original_availability": 0.94213
+        },
+        "PA_SYN_08": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 206,
+          "remaining_available": 1856,
+          "achieved_overall_availability": 0.859259,
+          "achieved_observed_availability": 0.900097,
+          "original_availability": 0.95463
+        }
+      },
+      "per_sensor_imputation": {
+        "PA_SYN_01": {
+          "imputed_count": 304,
+          "remaining_missing": 0
+        },
+        "PA_SYN_02": {
+          "imputed_count": 320,
+          "remaining_missing": 0
+        },
+        "PA_SYN_03": {
+          "imputed_count": 318,
+          "remaining_missing": 0
+        },
+        "PA_SYN_04": {
+          "imputed_count": 321,
+          "remaining_missing": 0
+        },
+        "PA_SYN_05": {
+          "imputed_count": 315,
+          "remaining_missing": 0
+        },
+        "PA_SYN_06": {
+          "imputed_count": 318,
+          "remaining_missing": 0
+        },
+        "PA_SYN_07": {
+          "imputed_count": 328,
+          "remaining_missing": 0
+        },
+        "PA_SYN_08": {
+          "imputed_count": 304,
+          "remaining_missing": 0
+        }
+      }
+    },
+    {
+      "method": "kriging",
+      "original_availability": 0.948495,
+      "requested_availability": 0.9,
+      "achieved_overall_availability": 0.853704,
+      "achieved_observed_availability": 0.900061,
+      "originally_missing_count": 890,
+      "artificially_masked_count": 1638,
+      "imputed_count": 2528,
+      "remaining_missing_count": 0,
+      "dropped_missing_count": 0,
+      "estimator_observations_summary": {
+        "total_imputed_rows": 2528,
+        "min_observations_used": 3,
+        "mean_observations_used": 5.987,
+        "max_observations_used": 7
+      },
+      "estimator_meta": {
+        "method": "kriging",
+        "variogram_model": "spherical",
+        "variogram_fitting": "pooled_empirical_ols",
+        "projection": "local_tangent_km",
+        "pooled_variogram_params": {
+          "nugget": 2.018791,
+          "partial_sill": 7.418037,
+          "range": 17.833606
+        },
+        "min_observations": 3,
+        "imputed_count": 2528,
+        "skipped_insufficient_observations": 0
+      },
+      "per_sensor_mask": {
+        "PA_SYN_01": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 206,
+          "remaining_available": 1856,
+          "achieved_overall_availability": 0.859259,
+          "achieved_observed_availability": 0.900097,
+          "original_availability": 0.95463
+        },
+        "PA_SYN_02": {
+          "total_rows": 2160,
+          "originally_observed": 2044,
+          "originally_missing": 116,
+          "artificially_masked": 204,
+          "remaining_available": 1840,
+          "achieved_overall_availability": 0.851852,
+          "achieved_observed_availability": 0.900196,
+          "original_availability": 0.946296
+        },
+        "PA_SYN_03": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 205,
+          "remaining_available": 1842,
+          "achieved_overall_availability": 0.852778,
+          "achieved_observed_availability": 0.899853,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_04": {
+          "total_rows": 2160,
+          "originally_observed": 2043,
+          "originally_missing": 117,
+          "artificially_masked": 204,
+          "remaining_available": 1839,
+          "achieved_overall_availability": 0.851389,
+          "achieved_observed_availability": 0.900147,
+          "original_availability": 0.945833
+        },
+        "PA_SYN_05": {
+          "total_rows": 2160,
+          "originally_observed": 2050,
+          "originally_missing": 110,
+          "artificially_masked": 205,
+          "remaining_available": 1845,
+          "achieved_overall_availability": 0.854167,
+          "achieved_observed_availability": 0.9,
+          "original_availability": 0.949074
+        },
+        "PA_SYN_06": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 205,
+          "remaining_available": 1842,
+          "achieved_overall_availability": 0.852778,
+          "achieved_observed_availability": 0.899853,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_07": {
+          "total_rows": 2160,
+          "originally_observed": 2035,
+          "originally_missing": 125,
+          "artificially_masked": 203,
+          "remaining_available": 1832,
+          "achieved_overall_availability": 0.848148,
+          "achieved_observed_availability": 0.900246,
+          "original_availability": 0.94213
+        },
+        "PA_SYN_08": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 206,
+          "remaining_available": 1856,
+          "achieved_overall_availability": 0.859259,
+          "achieved_observed_availability": 0.900097,
+          "original_availability": 0.95463
+        }
+      },
+      "per_sensor_imputation": {
+        "PA_SYN_01": {
+          "imputed_count": 304,
+          "remaining_missing": 0
+        },
+        "PA_SYN_02": {
+          "imputed_count": 320,
+          "remaining_missing": 0
+        },
+        "PA_SYN_03": {
+          "imputed_count": 318,
+          "remaining_missing": 0
+        },
+        "PA_SYN_04": {
+          "imputed_count": 321,
+          "remaining_missing": 0
+        },
+        "PA_SYN_05": {
+          "imputed_count": 315,
+          "remaining_missing": 0
+        },
+        "PA_SYN_06": {
+          "imputed_count": 318,
+          "remaining_missing": 0
+        },
+        "PA_SYN_07": {
+          "imputed_count": 328,
+          "remaining_missing": 0
+        },
+        "PA_SYN_08": {
+          "imputed_count": 304,
+          "remaining_missing": 0
+        }
+      }
+    },
+    {
+      "method": "none",
+      "original_availability": 0.948495,
+      "requested_availability": 0.6,
+      "achieved_overall_availability": 0.569039,
+      "achieved_observed_availability": 0.599939,
+      "originally_missing_count": 890,
+      "artificially_masked_count": 6557,
+      "imputed_count": 0,
+      "remaining_missing_count": 0,
+      "dropped_missing_count": 7447,
+      "estimator_observations_summary": {
+        "total_imputed_rows": 0,
+        "min_observations_used": 0,
+        "mean_observations_used": 0.0,
+        "max_observations_used": 0
+      },
+      "estimator_meta": {
+        "method": "none",
+        "deletion_policy": "drop_missing_pm25_rows",
+        "rows_before": 17280,
+        "rows_after": 9833,
+        "rows_removed": 7447,
+        "imputed_count": 0
+      },
+      "per_sensor_mask": {
+        "PA_SYN_01": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 825,
+          "remaining_available": 1237,
+          "achieved_overall_availability": 0.572685,
+          "achieved_observed_availability": 0.599903,
+          "original_availability": 0.95463
+        },
+        "PA_SYN_02": {
+          "total_rows": 2160,
+          "originally_observed": 2044,
+          "originally_missing": 116,
+          "artificially_masked": 818,
+          "remaining_available": 1226,
+          "achieved_overall_availability": 0.567593,
+          "achieved_observed_availability": 0.599804,
+          "original_availability": 0.946296
+        },
+        "PA_SYN_03": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 819,
+          "remaining_available": 1228,
+          "achieved_overall_availability": 0.568519,
+          "achieved_observed_availability": 0.599902,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_04": {
+          "total_rows": 2160,
+          "originally_observed": 2043,
+          "originally_missing": 117,
+          "artificially_masked": 817,
+          "remaining_available": 1226,
+          "achieved_overall_availability": 0.567593,
+          "achieved_observed_availability": 0.600098,
+          "original_availability": 0.945833
+        },
+        "PA_SYN_05": {
+          "total_rows": 2160,
+          "originally_observed": 2050,
+          "originally_missing": 110,
+          "artificially_masked": 820,
+          "remaining_available": 1230,
+          "achieved_overall_availability": 0.569444,
+          "achieved_observed_availability": 0.6,
+          "original_availability": 0.949074
+        },
+        "PA_SYN_06": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 819,
+          "remaining_available": 1228,
+          "achieved_overall_availability": 0.568519,
+          "achieved_observed_availability": 0.599902,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_07": {
+          "total_rows": 2160,
+          "originally_observed": 2035,
+          "originally_missing": 125,
+          "artificially_masked": 814,
+          "remaining_available": 1221,
+          "achieved_overall_availability": 0.565278,
+          "achieved_observed_availability": 0.6,
+          "original_availability": 0.94213
+        },
+        "PA_SYN_08": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 825,
+          "remaining_available": 1237,
+          "achieved_overall_availability": 0.572685,
+          "achieved_observed_availability": 0.599903,
+          "original_availability": 0.95463
+        }
+      },
+      "per_sensor_imputation": {
+        "PA_SYN_01": {
+          "retained_rows": 1237,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        },
+        "PA_SYN_02": {
+          "retained_rows": 1226,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        },
+        "PA_SYN_03": {
+          "retained_rows": 1228,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        },
+        "PA_SYN_04": {
+          "retained_rows": 1226,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        },
+        "PA_SYN_05": {
+          "retained_rows": 1230,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        },
+        "PA_SYN_06": {
+          "retained_rows": 1228,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        },
+        "PA_SYN_07": {
+          "retained_rows": 1221,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        },
+        "PA_SYN_08": {
+          "retained_rows": 1237,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        }
+      }
+    },
+    {
+      "method": "mean",
+      "original_availability": 0.948495,
+      "requested_availability": 0.6,
+      "achieved_overall_availability": 0.569039,
+      "achieved_observed_availability": 0.599939,
+      "originally_missing_count": 890,
+      "artificially_masked_count": 6557,
+      "imputed_count": 4819,
+      "remaining_missing_count": 2628,
+      "dropped_missing_count": 0,
+      "estimator_observations_summary": {
+        "total_imputed_rows": 4819,
+        "min_observations_used": 4,
+        "mean_observations_used": 4.766,
+        "max_observations_used": 7
+      },
+      "estimator_meta": {
+        "method": "mean",
+        "grouping_key": "timestamp",
+        "min_sensor_fraction": 0.5,
+        "imputed_count": 4819,
+        "skipped_below_threshold": 2628
+      },
+      "per_sensor_mask": {
+        "PA_SYN_01": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 825,
+          "remaining_available": 1237,
+          "achieved_overall_availability": 0.572685,
+          "achieved_observed_availability": 0.599903,
+          "original_availability": 0.95463
+        },
+        "PA_SYN_02": {
+          "total_rows": 2160,
+          "originally_observed": 2044,
+          "originally_missing": 116,
+          "artificially_masked": 818,
+          "remaining_available": 1226,
+          "achieved_overall_availability": 0.567593,
+          "achieved_observed_availability": 0.599804,
+          "original_availability": 0.946296
+        },
+        "PA_SYN_03": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 819,
+          "remaining_available": 1228,
+          "achieved_overall_availability": 0.568519,
+          "achieved_observed_availability": 0.599902,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_04": {
+          "total_rows": 2160,
+          "originally_observed": 2043,
+          "originally_missing": 117,
+          "artificially_masked": 817,
+          "remaining_available": 1226,
+          "achieved_overall_availability": 0.567593,
+          "achieved_observed_availability": 0.600098,
+          "original_availability": 0.945833
+        },
+        "PA_SYN_05": {
+          "total_rows": 2160,
+          "originally_observed": 2050,
+          "originally_missing": 110,
+          "artificially_masked": 820,
+          "remaining_available": 1230,
+          "achieved_overall_availability": 0.569444,
+          "achieved_observed_availability": 0.6,
+          "original_availability": 0.949074
+        },
+        "PA_SYN_06": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 819,
+          "remaining_available": 1228,
+          "achieved_overall_availability": 0.568519,
+          "achieved_observed_availability": 0.599902,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_07": {
+          "total_rows": 2160,
+          "originally_observed": 2035,
+          "originally_missing": 125,
+          "artificially_masked": 814,
+          "remaining_available": 1221,
+          "achieved_overall_availability": 0.565278,
+          "achieved_observed_availability": 0.6,
+          "original_availability": 0.94213
+        },
+        "PA_SYN_08": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 825,
+          "remaining_available": 1237,
+          "achieved_overall_availability": 0.572685,
+          "achieved_observed_availability": 0.599903,
+          "original_availability": 0.95463
+        }
+      },
+      "per_sensor_imputation": {
+        "PA_SYN_01": {
+          "imputed_count": 602,
+          "remaining_missing": 321
+        },
+        "PA_SYN_02": {
+          "imputed_count": 602,
+          "remaining_missing": 332
+        },
+        "PA_SYN_03": {
+          "imputed_count": 590,
+          "remaining_missing": 342
+        },
+        "PA_SYN_04": {
+          "imputed_count": 603,
+          "remaining_missing": 331
+        },
+        "PA_SYN_05": {
+          "imputed_count": 588,
+          "remaining_missing": 342
+        },
+        "PA_SYN_06": {
+          "imputed_count": 620,
+          "remaining_missing": 312
+        },
+        "PA_SYN_07": {
+          "imputed_count": 614,
+          "remaining_missing": 325
+        },
+        "PA_SYN_08": {
+          "imputed_count": 600,
+          "remaining_missing": 323
+        }
+      }
+    },
+    {
+      "method": "knn",
+      "original_availability": 0.948495,
+      "requested_availability": 0.6,
+      "achieved_overall_availability": 0.569039,
+      "achieved_observed_availability": 0.599939,
+      "originally_missing_count": 890,
+      "artificially_masked_count": 6557,
+      "imputed_count": 7431,
+      "remaining_missing_count": 16,
+      "dropped_missing_count": 0,
+      "estimator_observations_summary": {
+        "total_imputed_rows": 7431,
+        "min_observations_used": 1,
+        "mean_observations_used": 2.849,
+        "max_observations_used": 3
+      },
+      "estimator_meta": {
+        "method": "knn",
+        "k": 3,
+        "weighting": "inverse_distance",
+        "power": 1.0,
+        "zero_distance_policy": "exact_mean",
+        "min_neighbors": 1,
+        "imputed_count": 7431,
+        "skipped_insufficient_neighbors": 16
+      },
+      "per_sensor_mask": {
+        "PA_SYN_01": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 825,
+          "remaining_available": 1237,
+          "achieved_overall_availability": 0.572685,
+          "achieved_observed_availability": 0.599903,
+          "original_availability": 0.95463
+        },
+        "PA_SYN_02": {
+          "total_rows": 2160,
+          "originally_observed": 2044,
+          "originally_missing": 116,
+          "artificially_masked": 818,
+          "remaining_available": 1226,
+          "achieved_overall_availability": 0.567593,
+          "achieved_observed_availability": 0.599804,
+          "original_availability": 0.946296
+        },
+        "PA_SYN_03": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 819,
+          "remaining_available": 1228,
+          "achieved_overall_availability": 0.568519,
+          "achieved_observed_availability": 0.599902,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_04": {
+          "total_rows": 2160,
+          "originally_observed": 2043,
+          "originally_missing": 117,
+          "artificially_masked": 817,
+          "remaining_available": 1226,
+          "achieved_overall_availability": 0.567593,
+          "achieved_observed_availability": 0.600098,
+          "original_availability": 0.945833
+        },
+        "PA_SYN_05": {
+          "total_rows": 2160,
+          "originally_observed": 2050,
+          "originally_missing": 110,
+          "artificially_masked": 820,
+          "remaining_available": 1230,
+          "achieved_overall_availability": 0.569444,
+          "achieved_observed_availability": 0.6,
+          "original_availability": 0.949074
+        },
+        "PA_SYN_06": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 819,
+          "remaining_available": 1228,
+          "achieved_overall_availability": 0.568519,
+          "achieved_observed_availability": 0.599902,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_07": {
+          "total_rows": 2160,
+          "originally_observed": 2035,
+          "originally_missing": 125,
+          "artificially_masked": 814,
+          "remaining_available": 1221,
+          "achieved_overall_availability": 0.565278,
+          "achieved_observed_availability": 0.6,
+          "original_availability": 0.94213
+        },
+        "PA_SYN_08": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 825,
+          "remaining_available": 1237,
+          "achieved_overall_availability": 0.572685,
+          "achieved_observed_availability": 0.599903,
+          "original_availability": 0.95463
+        }
+      },
+      "per_sensor_imputation": {
+        "PA_SYN_01": {
+          "imputed_count": 921,
+          "remaining_missing": 2
+        },
+        "PA_SYN_02": {
+          "imputed_count": 932,
+          "remaining_missing": 2
+        },
+        "PA_SYN_03": {
+          "imputed_count": 930,
+          "remaining_missing": 2
+        },
+        "PA_SYN_04": {
+          "imputed_count": 932,
+          "remaining_missing": 2
+        },
+        "PA_SYN_05": {
+          "imputed_count": 928,
+          "remaining_missing": 2
+        },
+        "PA_SYN_06": {
+          "imputed_count": 930,
+          "remaining_missing": 2
+        },
+        "PA_SYN_07": {
+          "imputed_count": 937,
+          "remaining_missing": 2
+        },
+        "PA_SYN_08": {
+          "imputed_count": 921,
+          "remaining_missing": 2
+        }
+      }
+    },
+    {
+      "method": "kriging",
+      "original_availability": 0.948495,
+      "requested_availability": 0.6,
+      "achieved_overall_availability": 0.569039,
+      "achieved_observed_availability": 0.599939,
+      "originally_missing_count": 890,
+      "artificially_masked_count": 6557,
+      "imputed_count": 6524,
+      "remaining_missing_count": 923,
+      "dropped_missing_count": 0,
+      "estimator_observations_summary": {
+        "total_imputed_rows": 6524,
+        "min_observations_used": 3,
+        "mean_observations_used": 4.304,
+        "max_observations_used": 7
+      },
+      "estimator_meta": {
+        "method": "kriging",
+        "variogram_model": "spherical",
+        "variogram_fitting": "pooled_empirical_ols",
+        "projection": "local_tangent_km",
+        "pooled_variogram_params": {
+          "nugget": 2.265078,
+          "partial_sill": 7.227256,
+          "range": 17.934402
+        },
+        "min_observations": 3,
+        "imputed_count": 6524,
+        "skipped_insufficient_observations": 923
+      },
+      "per_sensor_mask": {
+        "PA_SYN_01": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 825,
+          "remaining_available": 1237,
+          "achieved_overall_availability": 0.572685,
+          "achieved_observed_availability": 0.599903,
+          "original_availability": 0.95463
+        },
+        "PA_SYN_02": {
+          "total_rows": 2160,
+          "originally_observed": 2044,
+          "originally_missing": 116,
+          "artificially_masked": 818,
+          "remaining_available": 1226,
+          "achieved_overall_availability": 0.567593,
+          "achieved_observed_availability": 0.599804,
+          "original_availability": 0.946296
+        },
+        "PA_SYN_03": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 819,
+          "remaining_available": 1228,
+          "achieved_overall_availability": 0.568519,
+          "achieved_observed_availability": 0.599902,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_04": {
+          "total_rows": 2160,
+          "originally_observed": 2043,
+          "originally_missing": 117,
+          "artificially_masked": 817,
+          "remaining_available": 1226,
+          "achieved_overall_availability": 0.567593,
+          "achieved_observed_availability": 0.600098,
+          "original_availability": 0.945833
+        },
+        "PA_SYN_05": {
+          "total_rows": 2160,
+          "originally_observed": 2050,
+          "originally_missing": 110,
+          "artificially_masked": 820,
+          "remaining_available": 1230,
+          "achieved_overall_availability": 0.569444,
+          "achieved_observed_availability": 0.6,
+          "original_availability": 0.949074
+        },
+        "PA_SYN_06": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 819,
+          "remaining_available": 1228,
+          "achieved_overall_availability": 0.568519,
+          "achieved_observed_availability": 0.599902,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_07": {
+          "total_rows": 2160,
+          "originally_observed": 2035,
+          "originally_missing": 125,
+          "artificially_masked": 814,
+          "remaining_available": 1221,
+          "achieved_overall_availability": 0.565278,
+          "achieved_observed_availability": 0.6,
+          "original_availability": 0.94213
+        },
+        "PA_SYN_08": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 825,
+          "remaining_available": 1237,
+          "achieved_overall_availability": 0.572685,
+          "achieved_observed_availability": 0.599903,
+          "original_availability": 0.95463
+        }
+      },
+      "per_sensor_imputation": {
+        "PA_SYN_01": {
+          "imputed_count": 809,
+          "remaining_missing": 114
+        },
+        "PA_SYN_02": {
+          "imputed_count": 817,
+          "remaining_missing": 117
+        },
+        "PA_SYN_03": {
+          "imputed_count": 809,
+          "remaining_missing": 123
+        },
+        "PA_SYN_04": {
+          "imputed_count": 825,
+          "remaining_missing": 109
+        },
+        "PA_SYN_05": {
+          "imputed_count": 809,
+          "remaining_missing": 121
+        },
+        "PA_SYN_06": {
+          "imputed_count": 820,
+          "remaining_missing": 112
+        },
+        "PA_SYN_07": {
+          "imputed_count": 825,
+          "remaining_missing": 114
+        },
+        "PA_SYN_08": {
+          "imputed_count": 810,
+          "remaining_missing": 113
+        }
+      }
+    },
+    {
+      "method": "none",
+      "original_availability": 0.948495,
+      "requested_availability": 0.3,
+      "achieved_overall_availability": 0.284549,
+      "achieved_observed_availability": 0.3,
+      "originally_missing_count": 890,
+      "artificially_masked_count": 11473,
+      "imputed_count": 0,
+      "remaining_missing_count": 0,
+      "dropped_missing_count": 12363,
+      "estimator_observations_summary": {
+        "total_imputed_rows": 0,
+        "min_observations_used": 0,
+        "mean_observations_used": 0.0,
+        "max_observations_used": 0
+      },
+      "estimator_meta": {
+        "method": "none",
+        "deletion_policy": "drop_missing_pm25_rows",
+        "rows_before": 17280,
+        "rows_after": 4917,
+        "rows_removed": 12363,
+        "imputed_count": 0
+      },
+      "per_sensor_mask": {
+        "PA_SYN_01": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 1443,
+          "remaining_available": 619,
+          "achieved_overall_availability": 0.286574,
+          "achieved_observed_availability": 0.300194,
+          "original_availability": 0.95463
+        },
+        "PA_SYN_02": {
+          "total_rows": 2160,
+          "originally_observed": 2044,
+          "originally_missing": 116,
+          "artificially_masked": 1431,
+          "remaining_available": 613,
+          "achieved_overall_availability": 0.283796,
+          "achieved_observed_availability": 0.299902,
+          "original_availability": 0.946296
+        },
+        "PA_SYN_03": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 1433,
+          "remaining_available": 614,
+          "achieved_overall_availability": 0.284259,
+          "achieved_observed_availability": 0.299951,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_04": {
+          "total_rows": 2160,
+          "originally_observed": 2043,
+          "originally_missing": 117,
+          "artificially_masked": 1430,
+          "remaining_available": 613,
+          "achieved_overall_availability": 0.283796,
+          "achieved_observed_availability": 0.300049,
+          "original_availability": 0.945833
+        },
+        "PA_SYN_05": {
+          "total_rows": 2160,
+          "originally_observed": 2050,
+          "originally_missing": 110,
+          "artificially_masked": 1435,
+          "remaining_available": 615,
+          "achieved_overall_availability": 0.284722,
+          "achieved_observed_availability": 0.3,
+          "original_availability": 0.949074
+        },
+        "PA_SYN_06": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 1433,
+          "remaining_available": 614,
+          "achieved_overall_availability": 0.284259,
+          "achieved_observed_availability": 0.299951,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_07": {
+          "total_rows": 2160,
+          "originally_observed": 2035,
+          "originally_missing": 125,
+          "artificially_masked": 1425,
+          "remaining_available": 610,
+          "achieved_overall_availability": 0.282407,
+          "achieved_observed_availability": 0.299754,
+          "original_availability": 0.94213
+        },
+        "PA_SYN_08": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 1443,
+          "remaining_available": 619,
+          "achieved_overall_availability": 0.286574,
+          "achieved_observed_availability": 0.300194,
+          "original_availability": 0.95463
+        }
+      },
+      "per_sensor_imputation": {
+        "PA_SYN_01": {
+          "retained_rows": 619,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        },
+        "PA_SYN_02": {
+          "retained_rows": 613,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        },
+        "PA_SYN_03": {
+          "retained_rows": 614,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        },
+        "PA_SYN_04": {
+          "retained_rows": 613,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        },
+        "PA_SYN_05": {
+          "retained_rows": 615,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        },
+        "PA_SYN_06": {
+          "retained_rows": 614,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        },
+        "PA_SYN_07": {
+          "retained_rows": 610,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        },
+        "PA_SYN_08": {
+          "retained_rows": 619,
+          "imputed_count": 0,
+          "remaining_missing": 0
+        }
+      }
+    },
+    {
+      "method": "mean",
+      "original_availability": 0.948495,
+      "requested_availability": 0.3,
+      "achieved_overall_availability": 0.284549,
+      "achieved_observed_availability": 0.3,
+      "originally_missing_count": 890,
+      "artificially_masked_count": 11473,
+      "imputed_count": 1318,
+      "remaining_missing_count": 11045,
+      "dropped_missing_count": 0,
+      "estimator_observations_summary": {
+        "total_imputed_rows": 1318,
+        "min_observations_used": 4,
+        "mean_observations_used": 4.249,
+        "max_observations_used": 7
+      },
+      "estimator_meta": {
+        "method": "mean",
+        "grouping_key": "timestamp",
+        "min_sensor_fraction": 0.5,
+        "imputed_count": 1318,
+        "skipped_below_threshold": 11045
+      },
+      "per_sensor_mask": {
+        "PA_SYN_01": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 1443,
+          "remaining_available": 619,
+          "achieved_overall_availability": 0.286574,
+          "achieved_observed_availability": 0.300194,
+          "original_availability": 0.95463
+        },
+        "PA_SYN_02": {
+          "total_rows": 2160,
+          "originally_observed": 2044,
+          "originally_missing": 116,
+          "artificially_masked": 1431,
+          "remaining_available": 613,
+          "achieved_overall_availability": 0.283796,
+          "achieved_observed_availability": 0.299902,
+          "original_availability": 0.946296
+        },
+        "PA_SYN_03": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 1433,
+          "remaining_available": 614,
+          "achieved_overall_availability": 0.284259,
+          "achieved_observed_availability": 0.299951,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_04": {
+          "total_rows": 2160,
+          "originally_observed": 2043,
+          "originally_missing": 117,
+          "artificially_masked": 1430,
+          "remaining_available": 613,
+          "achieved_overall_availability": 0.283796,
+          "achieved_observed_availability": 0.300049,
+          "original_availability": 0.945833
+        },
+        "PA_SYN_05": {
+          "total_rows": 2160,
+          "originally_observed": 2050,
+          "originally_missing": 110,
+          "artificially_masked": 1435,
+          "remaining_available": 615,
+          "achieved_overall_availability": 0.284722,
+          "achieved_observed_availability": 0.3,
+          "original_availability": 0.949074
+        },
+        "PA_SYN_06": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 1433,
+          "remaining_available": 614,
+          "achieved_overall_availability": 0.284259,
+          "achieved_observed_availability": 0.299951,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_07": {
+          "total_rows": 2160,
+          "originally_observed": 2035,
+          "originally_missing": 125,
+          "artificially_masked": 1425,
+          "remaining_available": 610,
+          "achieved_overall_availability": 0.282407,
+          "achieved_observed_availability": 0.299754,
+          "original_availability": 0.94213
+        },
+        "PA_SYN_08": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 1443,
+          "remaining_available": 619,
+          "achieved_overall_availability": 0.286574,
+          "achieved_observed_availability": 0.300194,
+          "original_availability": 0.95463
+        }
+      },
+      "per_sensor_imputation": {
+        "PA_SYN_01": {
+          "imputed_count": 160,
+          "remaining_missing": 1381
+        },
+        "PA_SYN_02": {
+          "imputed_count": 161,
+          "remaining_missing": 1386
+        },
+        "PA_SYN_03": {
+          "imputed_count": 157,
+          "remaining_missing": 1389
+        },
+        "PA_SYN_04": {
+          "imputed_count": 170,
+          "remaining_missing": 1377
+        },
+        "PA_SYN_05": {
+          "imputed_count": 169,
+          "remaining_missing": 1376
+        },
+        "PA_SYN_06": {
+          "imputed_count": 177,
+          "remaining_missing": 1369
+        },
+        "PA_SYN_07": {
+          "imputed_count": 162,
+          "remaining_missing": 1388
+        },
+        "PA_SYN_08": {
+          "imputed_count": 162,
+          "remaining_missing": 1379
+        }
+      }
+    },
+    {
+      "method": "knn",
+      "original_availability": 0.948495,
+      "requested_availability": 0.3,
+      "achieved_overall_availability": 0.284549,
+      "achieved_observed_availability": 0.3,
+      "originally_missing_count": 890,
+      "artificially_masked_count": 11473,
+      "imputed_count": 11067,
+      "remaining_missing_count": 1296,
+      "dropped_missing_count": 0,
+      "estimator_observations_summary": {
+        "total_imputed_rows": 11067,
+        "min_observations_used": 1,
+        "mean_observations_used": 2.073,
+        "max_observations_used": 3
+      },
+      "estimator_meta": {
+        "method": "knn",
+        "k": 3,
+        "weighting": "inverse_distance",
+        "power": 1.0,
+        "zero_distance_policy": "exact_mean",
+        "min_neighbors": 1,
+        "imputed_count": 11067,
+        "skipped_insufficient_neighbors": 1296
+      },
+      "per_sensor_mask": {
+        "PA_SYN_01": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 1443,
+          "remaining_available": 619,
+          "achieved_overall_availability": 0.286574,
+          "achieved_observed_availability": 0.300194,
+          "original_availability": 0.95463
+        },
+        "PA_SYN_02": {
+          "total_rows": 2160,
+          "originally_observed": 2044,
+          "originally_missing": 116,
+          "artificially_masked": 1431,
+          "remaining_available": 613,
+          "achieved_overall_availability": 0.283796,
+          "achieved_observed_availability": 0.299902,
+          "original_availability": 0.946296
+        },
+        "PA_SYN_03": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 1433,
+          "remaining_available": 614,
+          "achieved_overall_availability": 0.284259,
+          "achieved_observed_availability": 0.299951,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_04": {
+          "total_rows": 2160,
+          "originally_observed": 2043,
+          "originally_missing": 117,
+          "artificially_masked": 1430,
+          "remaining_available": 613,
+          "achieved_overall_availability": 0.283796,
+          "achieved_observed_availability": 0.300049,
+          "original_availability": 0.945833
+        },
+        "PA_SYN_05": {
+          "total_rows": 2160,
+          "originally_observed": 2050,
+          "originally_missing": 110,
+          "artificially_masked": 1435,
+          "remaining_available": 615,
+          "achieved_overall_availability": 0.284722,
+          "achieved_observed_availability": 0.3,
+          "original_availability": 0.949074
+        },
+        "PA_SYN_06": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 1433,
+          "remaining_available": 614,
+          "achieved_overall_availability": 0.284259,
+          "achieved_observed_availability": 0.299951,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_07": {
+          "total_rows": 2160,
+          "originally_observed": 2035,
+          "originally_missing": 125,
+          "artificially_masked": 1425,
+          "remaining_available": 610,
+          "achieved_overall_availability": 0.282407,
+          "achieved_observed_availability": 0.299754,
+          "original_availability": 0.94213
+        },
+        "PA_SYN_08": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 1443,
+          "remaining_available": 619,
+          "achieved_overall_availability": 0.286574,
+          "achieved_observed_availability": 0.300194,
+          "original_availability": 0.95463
+        }
+      },
+      "per_sensor_imputation": {
+        "PA_SYN_01": {
+          "imputed_count": 1379,
+          "remaining_missing": 162
+        },
+        "PA_SYN_02": {
+          "imputed_count": 1385,
+          "remaining_missing": 162
+        },
+        "PA_SYN_03": {
+          "imputed_count": 1384,
+          "remaining_missing": 162
+        },
+        "PA_SYN_04": {
+          "imputed_count": 1385,
+          "remaining_missing": 162
+        },
+        "PA_SYN_05": {
+          "imputed_count": 1383,
+          "remaining_missing": 162
+        },
+        "PA_SYN_06": {
+          "imputed_count": 1384,
+          "remaining_missing": 162
+        },
+        "PA_SYN_07": {
+          "imputed_count": 1388,
+          "remaining_missing": 162
+        },
+        "PA_SYN_08": {
+          "imputed_count": 1379,
+          "remaining_missing": 162
+        }
+      }
+    },
+    {
+      "method": "kriging",
+      "original_availability": 0.948495,
+      "requested_availability": 0.3,
+      "achieved_overall_availability": 0.284549,
+      "achieved_observed_availability": 0.3,
+      "originally_missing_count": 890,
+      "artificially_masked_count": 11473,
+      "imputed_count": 3973,
+      "remaining_missing_count": 8390,
+      "dropped_missing_count": 0,
+      "estimator_observations_summary": {
+        "total_imputed_rows": 3973,
+        "min_observations_used": 3,
+        "mean_observations_used": 3.414,
+        "max_observations_used": 7
+      },
+      "estimator_meta": {
+        "method": "kriging",
+        "variogram_model": "spherical",
+        "variogram_fitting": "pooled_empirical_ols",
+        "projection": "local_tangent_km",
+        "pooled_variogram_params": {
+          "nugget": 2.025414,
+          "partial_sill": 7.663689,
+          "range": 18.285144
+        },
+        "min_observations": 3,
+        "imputed_count": 3973,
+        "skipped_insufficient_observations": 8390
+      },
+      "per_sensor_mask": {
+        "PA_SYN_01": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 1443,
+          "remaining_available": 619,
+          "achieved_overall_availability": 0.286574,
+          "achieved_observed_availability": 0.300194,
+          "original_availability": 0.95463
+        },
+        "PA_SYN_02": {
+          "total_rows": 2160,
+          "originally_observed": 2044,
+          "originally_missing": 116,
+          "artificially_masked": 1431,
+          "remaining_available": 613,
+          "achieved_overall_availability": 0.283796,
+          "achieved_observed_availability": 0.299902,
+          "original_availability": 0.946296
+        },
+        "PA_SYN_03": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 1433,
+          "remaining_available": 614,
+          "achieved_overall_availability": 0.284259,
+          "achieved_observed_availability": 0.299951,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_04": {
+          "total_rows": 2160,
+          "originally_observed": 2043,
+          "originally_missing": 117,
+          "artificially_masked": 1430,
+          "remaining_available": 613,
+          "achieved_overall_availability": 0.283796,
+          "achieved_observed_availability": 0.300049,
+          "original_availability": 0.945833
+        },
+        "PA_SYN_05": {
+          "total_rows": 2160,
+          "originally_observed": 2050,
+          "originally_missing": 110,
+          "artificially_masked": 1435,
+          "remaining_available": 615,
+          "achieved_overall_availability": 0.284722,
+          "achieved_observed_availability": 0.3,
+          "original_availability": 0.949074
+        },
+        "PA_SYN_06": {
+          "total_rows": 2160,
+          "originally_observed": 2047,
+          "originally_missing": 113,
+          "artificially_masked": 1433,
+          "remaining_available": 614,
+          "achieved_overall_availability": 0.284259,
+          "achieved_observed_availability": 0.299951,
+          "original_availability": 0.947685
+        },
+        "PA_SYN_07": {
+          "total_rows": 2160,
+          "originally_observed": 2035,
+          "originally_missing": 125,
+          "artificially_masked": 1425,
+          "remaining_available": 610,
+          "achieved_overall_availability": 0.282407,
+          "achieved_observed_availability": 0.299754,
+          "original_availability": 0.94213
+        },
+        "PA_SYN_08": {
+          "total_rows": 2160,
+          "originally_observed": 2062,
+          "originally_missing": 98,
+          "artificially_masked": 1443,
+          "remaining_available": 619,
+          "achieved_overall_availability": 0.286574,
+          "achieved_observed_availability": 0.300194,
+          "original_availability": 0.95463
+        }
+      },
+      "per_sensor_imputation": {
+        "PA_SYN_01": {
+          "imputed_count": 504,
+          "remaining_missing": 1037
+        },
+        "PA_SYN_02": {
+          "imputed_count": 493,
+          "remaining_missing": 1054
+        },
+        "PA_SYN_03": {
+          "imputed_count": 493,
+          "remaining_missing": 1053
+        },
+        "PA_SYN_04": {
+          "imputed_count": 507,
+          "remaining_missing": 1040
+        },
+        "PA_SYN_05": {
+          "imputed_count": 467,
+          "remaining_missing": 1078
+        },
+        "PA_SYN_06": {
+          "imputed_count": 504,
+          "remaining_missing": 1042
+        },
+        "PA_SYN_07": {
+          "imputed_count": 502,
+          "remaining_missing": 1048
+        },
+        "PA_SYN_08": {
+          "imputed_count": 503,
+          "remaining_missing": 1038
+        }
+      }
+    }
+  ]
+}
