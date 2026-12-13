@@ -190,8 +190,9 @@ def _validate_synthetic_config(syn_cfg: Any) -> None:
 def load_config(
     data_config_path: str | Path | None = None,
     base_config_path: str | Path | None = None,
+    missingness_config_path: str | Path | None = None,
 ) -> dict[str, Any]:
-    """Load and merge base and data YAML configurations, then validate them."""
+    """Load and merge base, data, and optional missingness YAML configurations."""
     root = get_project_root()
     resolved_base = (
         Path(base_config_path)
@@ -203,10 +204,18 @@ def load_config(
         if data_config_path is not None
         else root / "configs" / "data.yaml"
     )
+    resolved_miss = (
+        Path(missingness_config_path)
+        if missingness_config_path is not None
+        else root / "configs" / "missingness.yaml"
+    )
 
     base_cfg = load_yaml(resolved_base)
     data_cfg = load_yaml(resolved_data)
     merged = _deep_merge(base_cfg, data_cfg)
+    if resolved_miss.exists():
+        miss_cfg = load_yaml(resolved_miss)
+        merged = _deep_merge(merged, miss_cfg)
     validate_data_config(merged)
     return merged
 
