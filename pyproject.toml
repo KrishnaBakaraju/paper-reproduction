@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dwdm-pm25-reproduction"
+version = "0.1.0"
+description = "Reproduction of Chowdhury et al. (2026) PM2.5 performance analysis under varying imputation strategies"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy==2.2.6",
+    "pandas==2.3.3",
+    "PyYAML==6.0.3",
+    "requests==2.34.2",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

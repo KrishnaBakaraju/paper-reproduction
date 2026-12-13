@@ -1,0 +1,37 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets and local environment configuration (never commit API keys)
+.env
+.env.*
+secrets/
+*secrets*.yaml
+*secrets*.json
+*.key
+*.pem
+
+# Real research data directories (excluded from Git per implementation contract)
+data/raw/
+data/interim/
+data/processed/
+
+# Note: data/synthetic/ is intentionally NOT ignored so the small
+# synthetic integration dataset remains available for software testing.
+
+# Experiment outputs and logs
+outputs/predictions/
+outputs/logs/

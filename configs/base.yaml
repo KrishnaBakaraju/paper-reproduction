@@ -1,0 +1,14 @@
+# Shared base configuration for DWDM PM2.5 Reproduction
+# Paper: Chowdhury et al. (2026), Scientific Reports 16, Article 29970
+
+project:
+  name: "dwdm-pm25-reproduction"
+  # Provisional engineering default; the numeric seed is not confirmed by the paper.
+  seed: 42
+
+paths:
+  raw_dir: "data/raw"
+  interim_dir: "data/interim"
+  processed_dir: "data/processed"
+  synthetic_dir: "data/synthetic"
+  outputs_dir: "outputs"

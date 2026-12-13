@@ -1,0 +1,313 @@
+# Data acquisition, preprocessing, and synthetic integration configuration
+# Owner: Member 1 (Data Acquisition and Preprocessing)
+
+data:
+  study_name: "Edmonton PurpleAir-AQMS PM2.5 Reproduction"
+
+  # Study time window (2023-01-01 inclusive to 2025-01-01 exclusive = 17,544 hours/sensor)
+  start: "2023-01-01T00:00:00Z"
+  end_exclusive: "2025-01-01T00:00:00Z"
+  frequency: "1h"
+
+  # IMPORTANT: "UTC" is a provisional engineering convention, NOT a confirmed detail
+  # from Chowdhury et al. (2026). The paper does not clearly specify the timezone or
+  # daylight-saving handling convention. Keep this setting configurable.
+  timezone: "UTC"
+  timezone_is_provisional: true
+  timezone_note: >-
+    UTC is a provisional engineering convention; the paper does not confirm
+    whether timestamps are UTC or America/Edmonton local time.
+
+  # Alberta study area bounding box reported in the paper
+  bounding_box:
+    northwest: [53.7137, -113.7110]
+    southeast: [53.3734, -113.2639]
+
+  selection_criteria:
+    max_aqms_distance_km: 5.0
+    min_hourly_coverage: 0.90
+
+  # Eight selected PurpleAir sensor IDs (stored as strings to preserve identifier formatting)
+  sensor_ids:
+    - "27709"
+    - "52583"
+    - "24481"
+    - "24491"
+    - "24513"
+    - "53143"
+    - "53221"
+    - "53321"
+
+  # Matched Air Quality Monitoring Stations (AQMS)
+  aqms_stations:
+    "1722":
+      name: "St. Albert"
+    "1224":
+      name: "Edmonton McIntyre"
+    "1726":
+      name: "Edmonton East"
+    "1724":
+      name: "Edmonton McCauley"
+
+  # Official Alberta Data Management Platform (AQMS) source configuration
+  aqms_source:
+    portal_url: "https://datamanagementplatform.alberta.ca/Ambient/AreaOperatorAmbientMultipleParameters"
+    base_url: "https://datamanagementplatform.alberta.ca"
+    # Alberta Air Monitoring Directive specifies fixed Mountain Standard Time (UTC-7)
+    # year-round with no Daylight Saving Time adjustments.
+    source_timezone: "UTC-07:00"
+    source_utc_offset_hours: -7
+    samples_dir: "data/raw/aqms/samples"
+    full_dir: "data/raw/aqms/full"
+    collection_type: "Continuous"
+    required_parameters:
+      - "TEMP"
+      - "RH"
+      - "WSP"
+      - "WDR"
+    optional_audit_parameters:
+      - "PM2.5"
+    # Verified 2024 Area Operator / Station ID handoff segments:
+    # 1530, 1029, 1671 (GoA EMSD, op=5) run through 2024-02-29;
+    # 1722, 1726, 1724 (Alberta Capital Airshed, op=6) start 2024-03-01.
+    station_segments:
+      "1224":
+        - source_station_id: "1224"
+          portal_station_key: "4600"
+          station_name: "Edmonton McIntyre"
+          area_operator_key: "5"
+          area_operator_name: "Government of Alberta Environmental Monitoring and Science Division"
+          available_from: "2023-01-01"
+          available_to: "2024-12-31"
+          sample_start: "2023-06-01"
+          sample_end: "2023-06-02"
+      "1722":
+        - source_station_id: "1530"
+          portal_station_key: "4888"
+          station_name: "St. Albert"
+          area_operator_key: "5"
+          area_operator_name: "Government of Alberta Environmental Monitoring and Science Division"
+          available_from: "2023-01-01"
+          available_to: "2024-02-29"
+          sample_start: "2023-06-01"
+          sample_end: "2023-06-02"
+        - source_station_id: "1722"
+          portal_station_key: "19497"
+          station_name: "St. Albert"
+          area_operator_key: "6"
+          area_operator_name: "Alberta Capital Airshed"
+          available_from: "2024-03-01"
+          available_to: "2024-12-31"
+          sample_start: "2024-06-01"
+          sample_end: "2024-06-02"
+      "1726":
+        - source_station_id: "1029"
+          portal_station_key: "5456"
+          station_name: "Edmonton East"
+          area_operator_key: "5"
+          area_operator_name: "Government of Alberta Environmental Monitoring and Science Division"
+          available_from: "2023-01-01"
+          available_to: "2024-02-29"
+          sample_start: "2023-06-01"
+          sample_end: "2023-06-02"
+        - source_station_id: "1726"
+          portal_station_key: "19501"
+          station_name: "Edmonton East"
+          area_operator_key: "6"
+          area_operator_name: "Alberta Capital Airshed"
+          available_from: "2024-03-01"
+          available_to: "2024-12-31"
+          sample_start: "2024-06-01"
+          sample_end: "2024-06-02"
+      "1724":
+        - source_station_id: "1671"
+          portal_station_key: "13306"
+          station_name: "Edmonton McCauley"
+          area_operator_key: "5"
+          area_operator_name: "Government of Alberta Environmental Monitoring and Science Division"
+          available_from: "2023-01-01"
+          available_to: "2024-02-29"
+          sample_start: "2023-06-01"
+          sample_end: "2023-06-02"
+        - source_station_id: "1724"
+          portal_station_key: "19499"
+          station_name: "Edmonton McCauley"
+          area_operator_key: "6"
+          area_operator_name: "Alberta Capital Airshed"
+          available_from: "2024-03-01"
+          available_to: "2024-12-31"
+          sample_start: "2024-06-01"
+          sample_end: "2024-06-02"
+
+  # Sensor-to-AQMS mapping from the implementation contract
+  sensor_aqms_mapping:
+    "27709":
+      aqms_id: "1722"
+      aqms_station_name: "St. Albert"
+      distance_km: 1.299
+    "52583":
+      aqms_id: "1224"
+      aqms_station_name: "Edmonton McIntyre"
+      distance_km: 0.505
+    "24481":
+      aqms_id: "1726"
+      aqms_station_name: "Edmonton East"
+      distance_km: 3.980
+    "24491":
+      aqms_id: "1724"
+      aqms_station_name: "Edmonton McCauley"
+      distance_km: 3.046
+    "24513":
+      aqms_id: "1724"
+      aqms_station_name: "Edmonton McCauley"
+      distance_km: 3.678
+    "53143":
+      aqms_id: "1722"
+      aqms_station_name: "St. Albert"
+      distance_km: 2.145
+    "53221":
+      aqms_id: "1224"
+      aqms_station_name: "Edmonton McIntyre"
+      distance_km: 2.164
+    "53321":
+      aqms_id: "1724"
+      aqms_station_name: "Edmonton McCauley"
+      distance_km: 2.495
+
+  # Official PurpleAir API v1 source configuration
+  # Credentials must be provided via PURPLEAIR_API_KEY environment variable (never committed).
+  purpleair_source:
+    base_url: "https://api.purpleair.com/v1"
+    api_key_env_var: "PURPLEAIR_API_KEY"
+    average_minutes: 60
+    max_days_per_request: 180
+    request_delay_seconds: 1.5
+    metadata_dir: "data/raw/purpleair/metadata"
+    samples_dir: "data/raw/purpleair/samples"
+    full_dir: "data/raw/purpleair/full"
+    metadata_fields:
+      - "sensor_index"
+      - "name"
+      - "latitude"
+      - "longitude"
+      - "altitude"
+      - "location_type"
+      - "hardware"
+      - "firmware_version"
+      - "model"
+      - "date_created"
+      - "last_seen"
+    # Retain alternative PM2.5 variants in raw preflight until paper variant choice is finalized.
+    historical_fields:
+      - "pm2.5_atm"
+      - "pm2.5_atm_a"
+      - "pm2.5_atm_b"
+      - "pm2.5_cf_1"
+      - "pm2.5_cf_1_a"
+      - "pm2.5_cf_1_b"
+      - "pm2.5_alt"
+      - "humidity"
+      - "temperature"
+    # Approved Option C fields for full 2-year acquisition (1 pt/row each; 561,488 worst-case pts).
+    full_historical_fields:
+      - "pm2.5_atm_a"
+      - "pm2.5_atm_b"
+      - "pm2.5_cf_1_a"
+      - "pm2.5_cf_1_b"
+    preflight_start: "2023-06-01T00:00:00Z"
+    preflight_end_exclusive: "2023-06-03T00:00:00Z"
+
+  # Synthetic integration dataset configuration (exclusively for software testing/integration)
+  synthetic:
+    is_synthetic: true
+    disclaimer: >-
+      SYNTHETIC SOFTWARE-TESTING DATASET ONLY. Generated for pipeline integration
+      and schema verification. Never represent as actual research data.
+    output_path: "data/synthetic/synthetic_pm25_90d.csv"
+    start: "2023-01-01T00:00:00Z"
+    days: 90
+    frequency: "1h"
+    # Provisional engineering default matching data.timezone; configurable
+    timezone: "UTC"
+    # Configurable seed for deterministic synthetic generation
+    seed: 42
+    # Deliberate missingness parameters (Point dropouts + short contiguous gaps)
+    pm25_point_missing_rate: 0.04
+    pm25_gap_count_per_sensor: 3
+    pm25_gap_min_hours: 4
+    pm25_gap_max_hours: 18
+    met_missing_rate: 0.02
+    sensor_ids:
+      - "PA_SYN_01"
+      - "PA_SYN_02"
+      - "PA_SYN_03"
+      - "PA_SYN_04"
+      - "PA_SYN_05"
+      - "PA_SYN_06"
+      - "PA_SYN_07"
+      - "PA_SYN_08"
+    sensors:
+      "PA_SYN_01":
+        aqms_id: "AQMS_SYN_01"
+        latitude: 53.6305
+        longitude: -113.6256
+        altitude_m: 672.0
+        pm25_baseline: 9.2
+        diurnal_amp: 3.8
+        noise_std: 1.4
+      "PA_SYN_02":
+        aqms_id: "AQMS_SYN_01"
+        latitude: 53.6198
+        longitude: -113.6112
+        altitude_m: 668.5
+        pm25_baseline: 10.1
+        diurnal_amp: 4.1
+        noise_std: 1.6
+      "PA_SYN_03":
+        aqms_id: "AQMS_SYN_02"
+        latitude: 53.4852
+        longitude: -113.4648
+        altitude_m: 681.0
+        pm25_baseline: 12.4
+        diurnal_amp: 4.9
+        noise_std: 1.9
+      "PA_SYN_04":
+        aqms_id: "AQMS_SYN_02"
+        latitude: 53.4791
+        longitude: -113.4810
+        altitude_m: 677.3
+        pm25_baseline: 11.7
+        diurnal_amp: 4.4
+        noise_std: 1.7
+      "PA_SYN_05":
+        aqms_id: "AQMS_SYN_03"
+        latitude: 53.5484
+        longitude: -113.3682
+        altitude_m: 659.4
+        pm25_baseline: 14.0
+        diurnal_amp: 5.5
+        noise_std: 2.2
+      "PA_SYN_06":
+        aqms_id: "AQMS_SYN_04"
+        latitude: 53.5562
+        longitude: -113.4821
+        altitude_m: 664.8
+        pm25_baseline: 13.1
+        diurnal_amp: 5.0
+        noise_std: 2.0
+      "PA_SYN_07":
+        aqms_id: "AQMS_SYN_04"
+        latitude: 53.5629
+        longitude: -113.4955
+        altitude_m: 666.2
+        pm25_baseline: 12.6
+        diurnal_amp: 4.7
+        noise_std: 1.8
+      "PA_SYN_08":
+        aqms_id: "AQMS_SYN_04"
+        latitude: 53.5517
+        longitude: -113.4704
+        altitude_m: 662.0
+        pm25_baseline: 13.6
+        diurnal_amp: 5.2
+        noise_std: 2.1
