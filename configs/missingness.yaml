@@ -50,7 +50,7 @@ missingness:
       # "spherical" | "exponential" | "gaussian"
       variogram_model: "spherical"
       # "pooled_empirical_ols" | "per_timestamp_ols"
-      variogram_fitting: "pooled_empirical_ols"
+      variogram_fitting: "per_timestamp_ols"
       # "local_tangent_km" | "latlon_deg"
       projection: "local_tangent_km"
       # "per_timestamp"
