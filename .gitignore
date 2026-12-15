@@ -35,3 +35,6 @@ data/processed/
 # Experiment outputs and logs
 outputs/predictions/
 outputs/logs/
+outputs/masks/
+outputs/imputed/
+outputs/metrics/missingness_synthetic_diagnostics.json
