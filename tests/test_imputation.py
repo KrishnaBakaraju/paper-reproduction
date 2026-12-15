@@ -245,6 +245,43 @@ class TestSyntheticMissingnessIntegration(unittest.TestCase):
             imp1 = impute_pm25(masked1, method, self.cfg)
             imp2 = impute_pm25(masked2, method, self.cfg)
             pd.testing.assert_frame_equal(imp1, imp2)
+    def test_imputation_never_changes_observed_values(self) -> None:
+        """Cells that survive masking must come out of imputation exactly unchanged."""
+        key = ["sensor_id", "timestamp"]
+
+        for availability in (0.9, 0.6, 0.3):
+            mask = generate_missing_mask(
+                self.raw_df, availability=availability, seed=42, config=self.cfg
+            )
+            masked = apply_missing_mask(self.raw_df, mask)
+            masked_idx = masked.set_index(key)
+
+            # Cells the mask did NOT hide and that were really observed
+            kept_idx = masked_idx.index[
+                masked_idx["pm25"].notna() & masked_idx["pm25_observed"]
+            ]
+            self.assertGreater(len(kept_idx), 0)
+
+            for method in ("none", "mean", "knn", "kriging"):
+                with self.subTest(availability=availability, method=method):
+                    out = impute_pm25(masked, method, self.cfg)
+                    out_idx = out.set_index(key)
+
+                    # No kept observation may be dropped or lost
+                    self.assertTrue(kept_idx.isin(out_idx.index).all())
+
+                    # Rule A: kept pm25 values are bit-for-bit identical
+                    np.testing.assert_array_equal(
+                        out_idx.loc[kept_idx, "pm25"].to_numpy(),
+                        masked_idx.loc[kept_idx, "pm25"].to_numpy(),
+                    )
+
+                    # Rule B: pm25_observed is unchanged on every surviving row
+                    common = masked_idx.index.intersection(out_idx.index)
+                    np.testing.assert_array_equal(
+                        out_idx.loc[common, "pm25_observed"].to_numpy(),
+                        masked_idx.loc[common, "pm25_observed"].to_numpy(),
+                    )        
 
     def test_full_synthetic_matrix_12_conditions(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
