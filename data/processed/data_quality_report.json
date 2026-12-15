@@ -1,0 +1,372 @@
+{
+  "generated_at_utc": "2026-12-13T13:49:26.456594+00:00",
+  "total_rows": 140352,
+  "expected_rows": 140352,
+  "sensors": 8,
+  "hours_per_sensor": 17544,
+  "failed_or_ambiguous_joins": 0,
+  "per_sensor": {
+    "24481": {
+      "aqms_id": "1726",
+      "purpleair": {
+        "expected_hours": 17544,
+        "returned_records": 17216,
+        "absent_hours": 328,
+        "coverage_pct": 98.13,
+        "nulls_within_returned_records": {
+          "pm25_atm_a": 0,
+          "pm25_atm_b": 0,
+          "pm25_cf_1_a": 0,
+          "pm25_cf_1_b": 0
+        },
+        "total_missing_hours_per_channel": {
+          "pm25_atm_a": 328,
+          "pm25_atm_b": 328,
+          "pm25_cf_1_a": 328,
+          "pm25_cf_1_b": 328
+        },
+        "atm_ab_abs_diff_mean": 2.1365,
+        "atm_ab_abs_diff_max": 55.7,
+        "cf1_ab_abs_diff_mean": 2.9216,
+        "cf1_ab_abs_diff_max": 83.4
+      },
+      "aqms_joined_missing_counts": {
+        "temperature_c": 96,
+        "relative_humidity_pct": 96,
+        "wind_speed_mps": 107,
+        "wind_direction_deg": 107
+      },
+      "aqms_joined_missing_pct": {
+        "temperature_c": 0.547,
+        "relative_humidity_pct": 0.547,
+        "wind_speed_mps": 0.61,
+        "wind_direction_deg": 0.61
+      }
+    },
+    "24491": {
+      "aqms_id": "1724",
+      "purpleair": {
+        "expected_hours": 17544,
+        "returned_records": 17443,
+        "absent_hours": 101,
+        "coverage_pct": 99.424,
+        "nulls_within_returned_records": {
+          "pm25_atm_a": 0,
+          "pm25_atm_b": 0,
+          "pm25_cf_1_a": 0,
+          "pm25_cf_1_b": 0
+        },
+        "total_missing_hours_per_channel": {
+          "pm25_atm_a": 101,
+          "pm25_atm_b": 101,
+          "pm25_cf_1_a": 101,
+          "pm25_cf_1_b": 101
+        },
+        "atm_ab_abs_diff_mean": 59.2244,
+        "atm_ab_abs_diff_max": 3333.9,
+        "cf1_ab_abs_diff_mean": 88.4692,
+        "cf1_ab_abs_diff_max": 5001.7
+      },
+      "aqms_joined_missing_counts": {
+        "temperature_c": 15,
+        "relative_humidity_pct": 15,
+        "wind_speed_mps": 34,
+        "wind_direction_deg": 34
+      },
+      "aqms_joined_missing_pct": {
+        "temperature_c": 0.085,
+        "relative_humidity_pct": 0.085,
+        "wind_speed_mps": 0.194,
+        "wind_direction_deg": 0.194
+      }
+    },
+    "24513": {
+      "aqms_id": "1724",
+      "purpleair": {
+        "expected_hours": 17544,
+        "returned_records": 17520,
+        "absent_hours": 24,
+        "coverage_pct": 99.863,
+        "nulls_within_returned_records": {
+          "pm25_atm_a": 0,
+          "pm25_atm_b": 0,
+          "pm25_cf_1_a": 0,
+          "pm25_cf_1_b": 0
+        },
+        "total_missing_hours_per_channel": {
+          "pm25_atm_a": 24,
+          "pm25_atm_b": 24,
+          "pm25_cf_1_a": 24,
+          "pm25_cf_1_b": 24
+        },
+        "atm_ab_abs_diff_mean": 1.1728,
+        "atm_ab_abs_diff_max": 1656.8,
+        "cf1_ab_abs_diff_mean": 1.438,
+        "cf1_ab_abs_diff_max": 2487.9
+      },
+      "aqms_joined_missing_counts": {
+        "temperature_c": 15,
+        "relative_humidity_pct": 15,
+        "wind_speed_mps": 34,
+        "wind_direction_deg": 34
+      },
+      "aqms_joined_missing_pct": {
+        "temperature_c": 0.085,
+        "relative_humidity_pct": 0.085,
+        "wind_speed_mps": 0.194,
+        "wind_direction_deg": 0.194
+      }
+    },
+    "27709": {
+      "aqms_id": "1722",
+      "purpleair": {
+        "expected_hours": 17544,
+        "returned_records": 17364,
+        "absent_hours": 180,
+        "coverage_pct": 98.974,
+        "nulls_within_returned_records": {
+          "pm25_atm_a": 0,
+          "pm25_atm_b": 0,
+          "pm25_cf_1_a": 0,
+          "pm25_cf_1_b": 0
+        },
+        "total_missing_hours_per_channel": {
+          "pm25_atm_a": 180,
+          "pm25_atm_b": 180,
+          "pm25_cf_1_a": 180,
+          "pm25_cf_1_b": 180
+        },
+        "atm_ab_abs_diff_mean": 2.3107,
+        "atm_ab_abs_diff_max": 81.0,
+        "cf1_ab_abs_diff_mean": 2.8303,
+        "cf1_ab_abs_diff_max": 121.4
+      },
+      "aqms_joined_missing_counts": {
+        "temperature_c": 10,
+        "relative_humidity_pct": 10,
+        "wind_speed_mps": 65,
+        "wind_direction_deg": 65
+      },
+      "aqms_joined_missing_pct": {
+        "temperature_c": 0.057,
+        "relative_humidity_pct": 0.057,
+        "wind_speed_mps": 0.37,
+        "wind_direction_deg": 0.37
+      }
+    },
+    "52583": {
+      "aqms_id": "1224",
+      "purpleair": {
+        "expected_hours": 17544,
+        "returned_records": 16396,
+        "absent_hours": 1148,
+        "coverage_pct": 93.456,
+        "nulls_within_returned_records": {
+          "pm25_atm_a": 0,
+          "pm25_atm_b": 0,
+          "pm25_cf_1_a": 0,
+          "pm25_cf_1_b": 0
+        },
+        "total_missing_hours_per_channel": {
+          "pm25_atm_a": 1148,
+          "pm25_atm_b": 1148,
+          "pm25_cf_1_a": 1148,
+          "pm25_cf_1_b": 1148
+        },
+        "atm_ab_abs_diff_mean": 1.4238,
+        "atm_ab_abs_diff_max": 55.7,
+        "cf1_ab_abs_diff_mean": 1.8283,
+        "cf1_ab_abs_diff_max": 83.7
+      },
+      "aqms_joined_missing_counts": {
+        "temperature_c": 8,
+        "relative_humidity_pct": 8,
+        "wind_speed_mps": 6634,
+        "wind_direction_deg": 6634
+      },
+      "aqms_joined_missing_pct": {
+        "temperature_c": 0.046,
+        "relative_humidity_pct": 0.046,
+        "wind_speed_mps": 37.813,
+        "wind_direction_deg": 37.813
+      }
+    },
+    "53143": {
+      "aqms_id": "1722",
+      "purpleair": {
+        "expected_hours": 17544,
+        "returned_records": 16682,
+        "absent_hours": 862,
+        "coverage_pct": 95.087,
+        "nulls_within_returned_records": {
+          "pm25_atm_a": 0,
+          "pm25_atm_b": 0,
+          "pm25_cf_1_a": 0,
+          "pm25_cf_1_b": 0
+        },
+        "total_missing_hours_per_channel": {
+          "pm25_atm_a": 862,
+          "pm25_atm_b": 862,
+          "pm25_cf_1_a": 862,
+          "pm25_cf_1_b": 862
+        },
+        "atm_ab_abs_diff_mean": 2.9665,
+        "atm_ab_abs_diff_max": 3326.7,
+        "cf1_ab_abs_diff_mean": 4.1057,
+        "cf1_ab_abs_diff_max": 4993.5
+      },
+      "aqms_joined_missing_counts": {
+        "temperature_c": 10,
+        "relative_humidity_pct": 10,
+        "wind_speed_mps": 65,
+        "wind_direction_deg": 65
+      },
+      "aqms_joined_missing_pct": {
+        "temperature_c": 0.057,
+        "relative_humidity_pct": 0.057,
+        "wind_speed_mps": 0.37,
+        "wind_direction_deg": 0.37
+      }
+    },
+    "53221": {
+      "aqms_id": "1224",
+      "purpleair": {
+        "expected_hours": 17544,
+        "returned_records": 15840,
+        "absent_hours": 1704,
+        "coverage_pct": 90.287,
+        "nulls_within_returned_records": {
+          "pm25_atm_a": 0,
+          "pm25_atm_b": 0,
+          "pm25_cf_1_a": 0,
+          "pm25_cf_1_b": 0
+        },
+        "total_missing_hours_per_channel": {
+          "pm25_atm_a": 1704,
+          "pm25_atm_b": 1704,
+          "pm25_cf_1_a": 1704,
+          "pm25_cf_1_b": 1704
+        },
+        "atm_ab_abs_diff_mean": 5.4679,
+        "atm_ab_abs_diff_max": 912.9,
+        "cf1_ab_abs_diff_mean": 7.235,
+        "cf1_ab_abs_diff_max": 1369.4
+      },
+      "aqms_joined_missing_counts": {
+        "temperature_c": 8,
+        "relative_humidity_pct": 8,
+        "wind_speed_mps": 6634,
+        "wind_direction_deg": 6634
+      },
+      "aqms_joined_missing_pct": {
+        "temperature_c": 0.046,
+        "relative_humidity_pct": 0.046,
+        "wind_speed_mps": 37.813,
+        "wind_direction_deg": 37.813
+      }
+    },
+    "53321": {
+      "aqms_id": "1724",
+      "purpleair": {
+        "expected_hours": 17544,
+        "returned_records": 17158,
+        "absent_hours": 386,
+        "coverage_pct": 97.8,
+        "nulls_within_returned_records": {
+          "pm25_atm_a": 0,
+          "pm25_atm_b": 0,
+          "pm25_cf_1_a": 0,
+          "pm25_cf_1_b": 0
+        },
+        "total_missing_hours_per_channel": {
+          "pm25_atm_a": 386,
+          "pm25_atm_b": 386,
+          "pm25_cf_1_a": 386,
+          "pm25_cf_1_b": 386
+        },
+        "atm_ab_abs_diff_mean": 1.2782,
+        "atm_ab_abs_diff_max": 68.3,
+        "cf1_ab_abs_diff_mean": 1.6646,
+        "cf1_ab_abs_diff_max": 102.4
+      },
+      "aqms_joined_missing_counts": {
+        "temperature_c": 15,
+        "relative_humidity_pct": 15,
+        "wind_speed_mps": 34,
+        "wind_direction_deg": 34
+      },
+      "aqms_joined_missing_pct": {
+        "temperature_c": 0.085,
+        "relative_humidity_pct": 0.085,
+        "wind_speed_mps": 0.194,
+        "wind_direction_deg": 0.194
+      }
+    }
+  },
+  "per_aqms_station": {
+    "1224": {
+      "expected_hours": 17544,
+      "matched_hours": 17544,
+      "missing_counts": {
+        "temperature_c": 8,
+        "relative_humidity_pct": 8,
+        "wind_speed_mps": 6634,
+        "wind_direction_deg": 6634
+      },
+      "missing_pct": {
+        "temperature_c": 0.046,
+        "relative_humidity_pct": 0.046,
+        "wind_speed_mps": 37.813,
+        "wind_direction_deg": 37.813
+      }
+    },
+    "1722": {
+      "expected_hours": 17544,
+      "matched_hours": 17544,
+      "missing_counts": {
+        "temperature_c": 10,
+        "relative_humidity_pct": 10,
+        "wind_speed_mps": 65,
+        "wind_direction_deg": 65
+      },
+      "missing_pct": {
+        "temperature_c": 0.057,
+        "relative_humidity_pct": 0.057,
+        "wind_speed_mps": 0.37,
+        "wind_direction_deg": 0.37
+      }
+    },
+    "1724": {
+      "expected_hours": 17544,
+      "matched_hours": 17544,
+      "missing_counts": {
+        "temperature_c": 15,
+        "relative_humidity_pct": 15,
+        "wind_speed_mps": 34,
+        "wind_direction_deg": 34
+      },
+      "missing_pct": {
+        "temperature_c": 0.085,
+        "relative_humidity_pct": 0.085,
+        "wind_speed_mps": 0.194,
+        "wind_direction_deg": 0.194
+      }
+    },
+    "1726": {
+      "expected_hours": 17544,
+      "matched_hours": 17544,
+      "missing_counts": {
+        "temperature_c": 96,
+        "relative_humidity_pct": 96,
+        "wind_speed_mps": 107,
+        "wind_direction_deg": 107
+      },
+      "missing_pct": {
+        "temperature_c": 0.547,
+        "relative_humidity_pct": 0.547,
+        "wind_speed_mps": 0.61,
+        "wind_direction_deg": 0.61
+      }
+    }
+  }
+}

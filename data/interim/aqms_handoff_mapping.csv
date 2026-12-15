@@ -1,0 +1,8 @@
+canonical_aqms_id,source_station_id,station_name,area_operator_name,query_start_mst,query_end_mst,in_window_rows,effective_start_utc,effective_end_utc,station_latitude,station_longitude
+1224,1224,Edmonton McIntyre,Government of Alberta Environmental Monitoring and Science Division,2022-12-31,2024-12-31,17544,2023-01-01T00:00:00+00:00,2024-12-31T23:00:00+00:00,53.48598,-113.46476
+1722,1530,St. Albert,Government of Alberta Environmental Monitoring and Science Division,2022-12-31,2024-02-29,10207,2023-01-01T00:00:00+00:00,2024-03-01T06:00:00+00:00,53.62707057,-113.6118142
+1722,1722,St. Albert,Alberta Capital Airshed,2024-03-01,2024-12-31,7337,2024-03-01T07:00:00+00:00,2024-12-31T23:00:00+00:00,53.626969,-113.611905
+1726,1029,Edmonton East,Government of Alberta Environmental Monitoring and Science Division,2022-12-31,2024-02-29,10207,2023-01-01T00:00:00+00:00,2024-03-01T06:00:00+00:00,53.54821,-113.36809
+1726,1726,Edmonton East,Alberta Capital Airshed,2024-03-01,2024-12-31,7337,2024-03-01T07:00:00+00:00,2024-12-31T23:00:00+00:00,53.54801,-113.36797
+1724,1671,Edmonton McCauley,Government of Alberta Environmental Monitoring and Science Division,2022-12-31,2024-02-29,10207,2023-01-01T00:00:00+00:00,2024-03-01T06:00:00+00:00,53.549509,-113.48593
+1724,1724,Edmonton McCauley,Alberta Capital Airshed,2024-03-01,2024-12-31,7337,2024-03-01T07:00:00+00:00,2024-12-31T23:00:00+00:00,53.54948,-113.48596

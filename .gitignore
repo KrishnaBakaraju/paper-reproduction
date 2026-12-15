@@ -24,10 +24,15 @@ secrets/
 *.key
 *.pem
 
-# Real research data directories (excluded from Git per implementation contract)
+# Real research data directories (raw excluded; only vetted shared outputs unignored)
 data/raw/
-data/interim/
-data/processed/
+data/interim/*
+!data/interim/sensor_metadata_table.csv
+!data/interim/aqms_handoff_mapping.csv
+data/processed/*
+!data/processed/edmonton_pm25_aqms_2023_2024_wide.csv
+!data/processed/preprocessing_manifest.json
+!data/processed/data_quality_report.json
 
 # Note: data/synthetic/ is intentionally NOT ignored so the small
 # synthetic integration dataset remains available for software testing.
