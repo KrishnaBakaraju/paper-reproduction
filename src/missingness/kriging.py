@@ -289,7 +289,10 @@ def impute_kriging(
         avail_sidx_arr = np.asarray(avail_sidx, dtype=np.int64)
         avail_z_arr = np.asarray(avail_z, dtype=np.float64)
 
-        if variogram_fitting == "per_timestamp_ols" and len(avail_sidx_arr) >= 3:
+        if variogram_fitting == "per_timestamp_ols":
+            if len(avail_sidx_arr) < 3:
+                skipped_count += len(missing_rows)
+                continue
             tri_i, tri_j = np.triu_indices(len(avail_sidx_arr), k=1)
             ts_d = pair_dist[avail_sidx_arr[tri_i], avail_sidx_arr[tri_j]]
             ts_sv = 0.5 * ((avail_z_arr[tri_i] - avail_z_arr[tri_j]) ** 2)

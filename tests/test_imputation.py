@@ -222,6 +222,29 @@ class TestImputationAlgorithms(unittest.TestCase):
         self.assertEqual(meta_few["imputed_count"], 0)
         self.assertEqual(meta_few["skipped_insufficient_observations"], 2)
 
+    def test_kriging_per_timestamp_never_uses_pooled_fallback(self) -> None:
+        cfg = load_config()
+        cfg["missingness"]["imputation"]["kriging"]["variogram_fitting"] = "per_timestamp_ols"
+        cfg["missingness"]["imputation"]["kriging"]["min_observations"] = 2
+
+        df_a = _build_mini_panel(
+            pm25_matrix=[
+                [np.nan, 12.0, 18.0, np.nan],  # only 2 observed at t0
+                [50.0, 100.0, 150.0, 200.0],
+            ]
+        )
+        df_b = df_a.copy()
+        df_b.loc[df_b["timestamp"] == df_a["timestamp"].max(), "pm25"] = 999.0
+
+        out_a = impute_pm25(df_a, "kriging", cfg)
+        out_b = impute_pm25(df_b, "kriging", cfg)
+
+        t0 = df_a["timestamp"].min()
+        pd.testing.assert_series_equal(
+            out_a.loc[out_a["timestamp"] == t0, "pm25"].reset_index(drop=True),
+            out_b.loc[out_b["timestamp"] == t0, "pm25"].reset_index(drop=True),
+        )
+
 
 class TestSyntheticMissingnessIntegration(unittest.TestCase):
     """Integration tests across all 3 availability levels and 4 imputation conditions."""
