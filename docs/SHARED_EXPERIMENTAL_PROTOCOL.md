@@ -22,8 +22,8 @@ All parameters below are centralized in YAML and enforced by shared modules—ne
    - `build_sequences` and `build_ml_features` enforce strict 1-hour contiguity and **never** allow windows to cross sensor boundaries or split boundaries.
 4. **Leakage-Safe Imputation (`run_leakage_safe_imputation` in `src/experiments/protocol.py`):**
    - Under `kriging` with `variogram_fitting: "pooled_empirical_ols"`, `train`, `validation`, and `test` splits are imputed separately so test-period semivariances never leak into training/validation variogram fits.
-5. **Covariate `NaN` Policy:**
-   - `covariate_na_policy: "drop_incomplete_windows"` — windows containing `NaN` in any of the 8 features (e.g., AQMS `1224` missing wind on `52583`/`53221`) or `NaN` target are dropped consistently across RF, XGBoost, and DL models.
+5. **Covariate `NaN` Policy & Data Retention:**
+   - Current default `covariate_na_policy: "drop_incomplete_windows"` drops `52583` and `53221` (`AQMS 1224` missing wind in test split, leaving `0` test targets). Stage 2 audit ([`docs/STAGE_2_INTEGRATION_REPORT.md`](STAGE_2_INTEGRATION_REPORT.md)) recommends leakage-safe meteorological imputation (Strategy C, retaining `97.98%` of test targets across all 8 sensors) as the primary real-data policy, keeping `drop_incomplete_windows` as a documented sensitivity check.
 6. **Ground-Truth Eligibility & Evaluation (`src/evaluation/metrics.py`):**
    - `align_and_filter_predictions` joins predictions to the unmasked canonical raw DataFrame on `(sensor_id, target_timestamp)` and evaluates **only** rows where `pm25_observed == True`.
    - Metrics (`MAE`, `RMSE`, `R2`, `n_samples`) are always computed on the original PM₂.₅ scale (µg/m³).

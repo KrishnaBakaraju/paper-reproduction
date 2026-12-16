@@ -3,7 +3,7 @@
 **Project:** Reproduction of *"PM₂.₅ Performance Analysis Under Varying Imputation Strategies for Incomplete Sensor Data"* — Chowdhury, Ejaz, & Choudhury (*Scientific Reports* 16, Article 29970, 2026)  
 **Branch:** `krishna` (`391d919`)  
 **Authoritative Contract:** [`docs/DWDM_PM25_Four_Member_Implementation_Contract.md`](DWDM_PM25_Four_Member_Implementation_Contract.md)  
-**Status:** Stage 0 Shared Infrastructure Complete (`docs/SHARED_EXPERIMENTAL_PROTOCOL.md`); ready for Member 3 & 4 implementation
+**Status:** Stage 2 Integrated on `krishna` (Members 3 & 4 merged, `80/80` tests passing, `scripts/run_experiments.py` ready; see [`docs/STAGE_2_INTEGRATION_REPORT.md`](STAGE_2_INTEGRATION_REPORT.md))
 
 ---
 
