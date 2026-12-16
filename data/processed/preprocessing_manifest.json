@@ -1,0 +1,57 @@
+{
+  "generated_at_utc": "2026-12-13T13:49:26.458301+00:00",
+  "study_period_utc": {
+    "start": "2023-01-01T00:00:00Z",
+    "end_exclusive": "2025-01-01T00:00:00Z",
+    "frequency": "1h",
+    "canonical_timezone": "UTC",
+    "timezone_is_provisional": true
+  },
+  "pm25_variant_status": "UNRESOLVED: Retained all 4 raw channel series (pm25_atm_a, pm25_atm_b, pm25_cf_1_a, pm25_cf_1_b) and A/B differences without averaging or selecting a single paper variant.",
+  "transformations": {
+    "aqms_timestamp_source": "Fixed MST (UTC-7, no DST) converted to UTC",
+    "aqms_wind_speed": "km/hr divided by 3.6 -> wind_speed_mps",
+    "purpleair_altitude": "feet multiplied by 0.3048 -> altitude_m",
+    "aqms_handoff_resolution": "Pre-2024-03-01 MST (1530, 1029, 1671) and post-2024-03-01 MST (1722, 1726, 1724) joined by timestamp"
+  },
+  "inputs": {
+    "purpleair_full_manifest": "C:\\Users\\krishna bakaraju\\Documents\\paper-reproduction\\data\\raw\\purpleair\\full\\manifest.json",
+    "purpleair_metadata_manifest": "C:\\Users\\krishna bakaraju\\Documents\\paper-reproduction\\data\\raw\\purpleair\\metadata\\manifest.json",
+    "aqms_full_manifest": "C:\\Users\\krishna bakaraju\\Documents\\paper-reproduction\\data\\raw\\aqms\\full\\manifest.json"
+  },
+  "outputs": {
+    "wide_dataset_csv": "C:\\Users\\krishna bakaraju\\Documents\\paper-reproduction\\data\\processed\\edmonton_pm25_aqms_2023_2024_wide.csv",
+    "sensor_metadata_table_csv": "C:\\Users\\krishna bakaraju\\Documents\\paper-reproduction\\data\\interim\\sensor_metadata_table.csv",
+    "aqms_handoff_mapping_csv": "C:\\Users\\krishna bakaraju\\Documents\\paper-reproduction\\data\\interim\\aqms_handoff_mapping.csv",
+    "data_quality_report_json": "C:\\Users\\krishna bakaraju\\Documents\\paper-reproduction\\data\\processed\\data_quality_report.json"
+  },
+  "row_count": 140352,
+  "columns": [
+    "timestamp",
+    "sensor_id",
+    "sensor_name",
+    "aqms_id",
+    "aqms_source_station_id",
+    "pm25_atm_a",
+    "pm25_atm_b",
+    "pm25_cf_1_a",
+    "pm25_cf_1_b",
+    "pm25_atm_a_observed",
+    "pm25_atm_b_observed",
+    "pm25_cf_1_a_observed",
+    "pm25_cf_1_b_observed",
+    "pm25_atm_ab_diff",
+    "pm25_cf_1_ab_diff",
+    "temperature_c",
+    "relative_humidity_pct",
+    "wind_speed_mps",
+    "wind_direction_deg",
+    "aqms_temp_flag",
+    "aqms_rh_flag",
+    "aqms_wsp_flag",
+    "aqms_wdr_flag",
+    "latitude",
+    "longitude",
+    "altitude_m"
+  ]
+}
