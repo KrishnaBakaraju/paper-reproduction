@@ -1,0 +1,118 @@
+# Shared model and training configuration (Stage 0 Protocol Freeze)
+# Owner: Coordinator (shared across Members 3 and 4)
+#
+# NOTE: Paper ambiguities (PM2.5 channel rule, chronological split, DL framework,
+# log-transform offset, LSTM-AM attention placement) are recorded explicitly as
+# configurable implementation assumptions.
+
+protocol:
+  # Wide-to-canonical PM2.5 projection:
+  # "atm_mean" (provisional primary) | "cf1_mean" (sensitivity) | "atm_a" | "atm_b"
+  pm25_channel_strategy: "atm_mean"
+  # Optional A/B quality control sensitivity filter (null = disabled for faithful raw)
+  ab_qc_max_diff: null
+  ab_qc_max_pm25: null
+
+  # Canonical ordered feature list for 24h windows and lag construction
+  feature_columns:
+    - "pm25"
+    - "temperature_c"
+    - "relative_humidity_pct"
+    - "wind_speed_mps"
+    - "wind_direction_deg"
+    - "latitude"
+    - "longitude"
+    - "altitude_m"
+
+  forecast:
+    lookback_hours: 24
+    horizon_hours: 1
+
+  split:
+    # "chronological" (per-sensor time order, prevents temporal leakage)
+    strategy: "chronological"
+    train_fraction: 0.8
+    # Validation fraction carved from the end of the training split (for DL early stopping)
+    val_fraction_of_train: 0.15
+    cv_folds: 5
+
+  # Handling missing meteorological covariates (e.g., AQMS 1224 missing wind)
+  # "drop_incomplete_windows" | "none"
+  covariate_na_policy: "drop_incomplete_windows"
+
+  # Target scaling for Table 8 comparison
+  target_transform:
+    default_scale: "original"  # "original" | "log_duan"
+    log_offset: 1.0            # log(y + offset)
+
+models:
+  dl_framework: "pytorch"  # "pytorch" (local CUDA RTX 3050) | "tensorflow"
+
+  rf:
+    n_jobs: -1
+    param_grid:
+      n_estimators: [50, 100, 200, 300, 500, 800, 1000, 2000]
+      max_depth: [5, 10, 20, 30, 40, null]
+      min_samples_split: [2, 5, 10, 20]
+      min_samples_leaf: [1, 2, 4, 8, 10]
+    paper_best:
+      n_estimators: 300
+      max_depth: 40
+      min_samples_split: 2
+      min_samples_leaf: 4
+
+  xgboost:
+    search_mode: "staged"  # "exhaustive" (61,440 combos) | "staged"
+    early_stopping_rounds: 20
+    tree_method: "hist"
+    param_grid:
+      n_estimators: [50, 100, 200, 300, 500, 800, 1000, 2000]
+      learning_rate: [0.001, 0.005, 0.01, 0.05, 0.1, 0.2]
+      max_depth: [3, 6, 9, 12]
+      subsample: [0.6, 0.7, 0.8, 1.0]
+      colsample_bytree: [0.6, 0.7, 0.8, 1.0]
+      gamma: [0, 0.1, 0.25, 0.5]
+      reg_lambda: [1, 10, 20, 50, 100]
+    paper_best:
+      n_estimators: 2000
+      learning_rate: 0.05
+      max_depth: 12
+      subsample: 0.8
+      colsample_bytree: 1.0
+      gamma: 0
+      reg_lambda: 1
+
+  cnn:
+    conv_filters: 64
+    kernel_size: 5
+    pool_size: 2
+    dropout: 0.3
+    dense_units: 32
+    learning_rate: 0.0001
+    batch_size: 64
+    max_epochs: 200
+    early_stopping_patience: 10
+
+  lstm:
+    # Paper-labelled LSTM is stacked Bidirectional LSTM
+    bilstm_1_units: 64
+    dropout_1: 0.3
+    bilstm_2_units: 32
+    dropout_2: 0.3
+    output_l2: 0.01
+    learning_rate: 0.001
+    batch_size: 16
+    max_epochs: 200
+    early_stopping_patience: 10
+
+  lstm_am:
+    # Table 7 ordering default; "post_bilstm32" available for sensitivity
+    variant: "table7"
+    bilstm_1_units: 64
+    attention_dim: 64
+    bilstm_2_units: 32
+    dropout: 0.3
+    learning_rate: 0.001
+    batch_size: 16
+    max_epochs: 200
+    early_stopping_patience: 10

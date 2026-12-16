@@ -1,0 +1,29 @@
+# Experiment matrix and orchestration configuration (Stage 0 Protocol Freeze)
+# Owner: Coordinator (shared across Members 3 and 4)
+
+experiments:
+  primary_matrix:
+    availability_levels: [0.9, 0.6, 0.3]
+    imputation_methods: ["none", "kriging", "mean", "knn"]
+    models: ["rf", "xgboost", "cnn", "lstm", "lstm_am"]
+    scale: "original"
+    seed: 42
+
+  transform_comparison_table8:
+    imputation_method: "none"
+    availability_level: 0.9
+    models: ["rf", "xgboost", "cnn", "lstm", "lstm_am"]
+    scales: ["original", "log_duan"]
+    seed: 42
+
+  statistical_tests_table12:
+    model: "lstm"
+    availability_level: 0.9
+    imputation_methods: ["none", "kriging", "mean", "knn"]
+    seeds: [42, 43, 44, 45, 46]
+    posthoc_methods: ["wilcoxon", "nemenyi"]
+
+  outputs:
+    predictions_dir: "outputs/predictions"
+    metrics_csv: "outputs/metrics/experiment_metrics.csv"
+    logs_dir: "outputs/logs"
