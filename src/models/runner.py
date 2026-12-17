@@ -11,6 +11,7 @@ from copy import deepcopy
 from datetime import datetime, timezone
 import gc
 import json
+import math
 import os
 from pathlib import Path
 import platform
@@ -1096,6 +1097,35 @@ def _build_resolved_condition_configuration(
     }
 
 
+def _has_nonempty_all_nonfinite_monitor_history(
+    manifest: dict[str, Any],
+    hist_payload: dict[str, Any],
+) -> bool:
+    """Return True iff recorded monitor history exists and has zero finite values."""
+    history = hist_payload.get("history")
+    if not isinstance(history, dict):
+        return False
+    monitor = (
+        "val_loss"
+        if bool(manifest.get("early_stopping_enabled", manifest.get("early_stopping_applied", False)))
+        else "loss"
+    )
+    values = history.get(monitor)
+    if not isinstance(values, list) or len(values) == 0:
+        return False
+    for val in values:
+        if val is None:
+            continue
+        if isinstance(val, bool):
+            return False
+        try:
+            if math.isfinite(float(val)):
+                return False
+        except (TypeError, ValueError):
+            return False
+    return True
+
+
 def _validate_resumed_artifacts(
     cell_dir: Path,
     manifest: dict[str, Any],
@@ -1216,9 +1246,14 @@ def _validate_resumed_artifacts(
     if not isinstance(hist_payload, dict) or not isinstance(hist_payload.get("history"), dict):
         raise ValueError(f"Invalid history.json structure in '{cell_dir}'.")
 
-    requires_ckpt = bool(save_checkpoints) or (
-        manifest.get("artifacts", {}).get("checkpoint_keras") is not None
+    ckpt_recorded = manifest.get("artifacts", {}).get("checkpoint_keras") is not None
+    legitimate_no_ckpt = (
+        not ckpt_recorded
+        and manifest.get("best_epoch") is None
+        and hist_payload.get("best_epoch") is None
+        and _has_nonempty_all_nonfinite_monitor_history(manifest, hist_payload)
     )
+    requires_ckpt = ckpt_recorded or (bool(save_checkpoints) and not legitimate_no_ckpt)
     if requires_ckpt:
         if not ckpt_path.exists() or ckpt_path.stat().st_size == 0:
             raise ValueError(f"Missing or empty checkpoint.keras in '{cell_dir}' during resume.")
@@ -1696,14 +1731,32 @@ def _execute_prepared_cell(
         # Persist predictions and history atomically BEFORE writing completed manifest
         cell_dir.mkdir(parents=True, exist_ok=True)
         _atomic_write_csv(pred_df, preds_path)
+        es_enabled = bool(
+            train_result.get("early_stopping_enabled", train_result["early_stopping_applied"])
+        )
+        es_triggered = bool(train_result.get("early_stopping_triggered", False))
+        es_stopped_epoch = train_result.get("stopped_epoch")
+        es_best_epoch = train_result.get("best_epoch")
+
         _write_json_file(
             history_path,
             {
                 "cell_id": cell_id,
                 "epochs_trained": train_result["epochs_trained"],
                 "early_stopping_applied": train_result["early_stopping_applied"],
+                "early_stopping_enabled": es_enabled,
+                "early_stopping_triggered": es_triggered,
+                "stopped_epoch": es_stopped_epoch,
+                "best_epoch": es_best_epoch,
                 "history": train_result["history"],
             },
+        )
+
+        raw_ckpt_path = train_result.get("checkpoint_path")
+        saved_ckpt_path = (
+            str(raw_ckpt_path)
+            if (ckpt_file is not None and raw_ckpt_path is not None and Path(raw_ckpt_path).exists())
+            else None
         )
 
         manifest = {
@@ -1715,12 +1768,16 @@ def _execute_prepared_cell(
             "saved_prediction_rows": int(len(pred_df)),
             "epochs_trained": int(train_result["epochs_trained"]),
             "early_stopping_applied": bool(train_result["early_stopping_applied"]),
+            "early_stopping_enabled": es_enabled,
+            "early_stopping_triggered": es_triggered,
+            "stopped_epoch": es_stopped_epoch,
+            "best_epoch": es_best_epoch,
             "scaler_state": train_result["scaler_state"],
             "target_state": train_result["target_state"],
             "artifacts": {
                 "predictions_csv": str(preds_path),
                 "history_json": str(history_path),
-                "checkpoint_keras": str(ckpt_file) if ckpt_file is not None else None,
+                "checkpoint_keras": saved_ckpt_path,
             },
             "elapsed_seconds": round(time.perf_counter() - started, 4),
             "completed_at_utc": datetime.now(timezone.utc).isoformat(),

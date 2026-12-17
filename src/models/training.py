@@ -890,7 +890,7 @@ class _SafeModelCheckpoint(tf.keras.callbacks.ModelCheckpoint):
                 current = logs.get(self.monitor)
                 if current is not None:
                     current_val = float(current)
-                    if self.monitor_op(current_val, self.best):
+                    if np.isfinite(current_val) and self.monitor_op(current_val, self.best):
                         self.best = current_val
                         dst = Path(filepath)
                         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -904,6 +904,31 @@ class _SafeModelCheckpoint(tf.keras.callbacks.ModelCheckpoint):
                         self._maybe_remove_file()
             return
         super()._save_model(epoch, batch, logs)
+
+
+class _FiniteAwareEarlyStopping(tf.keras.callbacks.EarlyStopping):
+    """EarlyStopping that ignores non-finite monitor values when caching/restoring best_weights."""
+
+    def on_epoch_end(self, epoch: int, logs: dict[str, Any] | None = None) -> None:
+        current = self.get_monitor_value(logs)
+        if current is None or epoch < self.start_from_epoch:
+            return
+        try:
+            current_is_finite = bool(np.isfinite(float(current)))
+        except (TypeError, ValueError):
+            current_is_finite = False
+
+        if current_is_finite:
+            super().on_epoch_end(epoch, logs=logs)
+            return
+
+        # Non-finite validation/loss epochs still advance patience, without caching invalid weights.
+        self.wait += 1
+        if self.wait >= self.patience and epoch > 0:
+            self.stopped_epoch = epoch
+            self.model.stop_training = True
+            if self.restore_best_weights and self.best_weights is not None:
+                self.model.set_weights(self.best_weights)
 
 
 def _validate_target_ground_truth(
@@ -1160,14 +1185,14 @@ def train_deep_learning_model(
     model = builders[normalized_name](input_shape, config=config)
 
     callbacks: list[tf.keras.callbacks.Callback] = []
+    es_callback: tf.keras.callbacks.EarlyStopping | None = None
     if has_val:
-        callbacks.append(
-            tf.keras.callbacks.EarlyStopping(
-                monitor="val_loss",
-                patience=patience,
-                restore_best_weights=True,
-            )
+        es_callback = _FiniteAwareEarlyStopping(
+            monitor="val_loss",
+            patience=patience,
+            restore_best_weights=True,
         )
+        callbacks.append(es_callback)
 
     ckpt_file = _resolve_checkpoint_path(
         model_name=normalized_name,
@@ -1199,16 +1224,42 @@ def train_deep_learning_model(
         verbose=int(verbose),
     )
 
+    history_dict = {
+        key: [float(val) for val in values]
+        for key, values in fit_history.history.items()
+    }
+
+    val_losses = history_dict.get("val_loss", [])
+    best_epoch: int | None = None
+    has_finite_val_loss = False
+    if has_val and val_losses:
+        val_arr = np.asarray(val_losses, dtype=np.float64)
+        if np.isfinite(val_arr).any():
+            has_finite_val_loss = True
+            masked_val = np.where(np.isfinite(val_arr), val_arr, np.inf)
+            best_epoch = int(np.argmin(masked_val)) + 1
+
+    stopped_epoch: int | None = None
+    early_stopping_triggered = False
+    if has_val and es_callback is not None:
+        raw_stopped = int(getattr(es_callback, "stopped_epoch", 0) or 0)
+        stopped_epoch = raw_stopped
+        early_stopping_triggered = raw_stopped > 0
+        best_weights = getattr(es_callback, "best_weights", None)
+        # Keras 2.14 EarlyStopping(restore_best_weights=True) restores weights only
+        # when patience triggers; explicitly restore before Duan smearing / return.
+        if best_weights and has_finite_val_loss:
+            model.set_weights(best_weights)
+
     if target_state["pm25_target"] == "log1p" and bool(target_state.get("apply_duan_smearing", True)):
         y_train_pred_trans = predict_model(model, X_train_scaled, batch_size=batch_size)
         y_train_log = _unscale_to_log_space(y_train_trans, target_state)
         y_train_pred_log = _unscale_to_log_space(y_train_pred_trans, target_state)
         target_state = set_duan_smearing_factor(target_state, y_train_log, y_train_pred_log)
 
-    history_dict = {
-        key: [float(val) for val in values]
-        for key, values in fit_history.history.items()
-    }
+    saved_checkpoint_path = (
+        str(ckpt_file) if (ckpt_file is not None and ckpt_file.exists()) else None
+    )
 
     return {
         "model_name": normalized_name,
@@ -1218,8 +1269,12 @@ def train_deep_learning_model(
         "target_state": target_state,
         "splits": resolved_splits,
         "run_seed": effective_seed,
-        "checkpoint_path": str(ckpt_file) if ckpt_file is not None else None,
+        "checkpoint_path": saved_checkpoint_path,
         "early_stopping_applied": has_val,
+        "early_stopping_enabled": has_val,
+        "early_stopping_triggered": early_stopping_triggered,
+        "stopped_epoch": stopped_epoch,
+        "best_epoch": best_epoch,
         "epochs_trained": len(history_dict.get("loss", [])),
         "batch_size": batch_size,
         "max_epochs": epochs,

@@ -996,6 +996,10 @@ class TestStage2TrainingAndPrediction(unittest.TestCase):
             },
         )
         self.assertFalse(res_no_es["early_stopping_applied"])
+        self.assertFalse(res_no_es["early_stopping_enabled"])
+        self.assertFalse(res_no_es["early_stopping_triggered"])
+        self.assertIsNone(res_no_es["stopped_epoch"])
+        self.assertIsNone(res_no_es["best_epoch"])
         self.assertNotIn("val_loss", res_no_es["history"])
         self.assertEqual(res_no_es["epochs_trained"], 2)
 
@@ -1008,8 +1012,381 @@ class TestStage2TrainingAndPrediction(unittest.TestCase):
             config={"models": {"cnn": {"epochs": 2, "batch_size": 8}}},
         )
         self.assertTrue(res_es["early_stopping_applied"])
+        self.assertTrue(res_es["early_stopping_enabled"])
         self.assertEqual(res_es["early_stopping_patience"], 10)
         self.assertIn("val_loss", res_es["history"])
+        self.assertFalse(res_es["early_stopping_triggered"])
+        self.assertEqual(res_es["stopped_epoch"], 0)
+        self.assertEqual(
+            res_es["best_epoch"],
+            int(np.argmin(res_es["history"]["val_loss"])) + 1,
+        )
+
+    @staticmethod
+    def _make_deterministic_val_loss_model(val_loss_sequence: list[float]):
+        inputs = tf.keras.Input(shape=(24, 8), name="sequence_input")
+        flat = tf.keras.layers.Flatten()(inputs)
+        outputs = tf.keras.layers.Dense(1, name="pm25_output")(flat)
+        model = tf.keras.Model(inputs=inputs, outputs=outputs)
+        model.compile(optimizer=tf.keras.optimizers.Adam(learning_rate=0.001), loss="mse")
+
+        def _fake_fit(x_tr, y_tr, validation_data=None, epochs=1, callbacks=None, **kwargs):
+            cb_list = tf.keras.callbacks.CallbackList(
+                callbacks or [], add_history=True, model=model
+            )
+            cb_list.set_params({"epochs": epochs})
+            cb_list.on_train_begin()
+            model.stop_training = False
+            for epoch_idx in range(epochs):
+                if model.stop_training:
+                    break
+                cb_list.on_epoch_begin(epoch_idx)
+                marker = float(epoch_idx + 1)
+                weights = [
+                    np.zeros_like(w) if w_idx == 0 else np.full_like(w, marker)
+                    for w_idx, w in enumerate(model.get_weights())
+                ]
+                model.set_weights(weights)
+                logs: dict[str, float] = {"loss": float(0.5 / (epoch_idx + 1))}
+                if validation_data is not None:
+                    logs["val_loss"] = float(val_loss_sequence[epoch_idx])
+                cb_list.on_epoch_end(epoch_idx, logs=logs)
+            cb_list.on_train_end()
+            return model.history
+
+        model.fit = _fake_fit  # type: ignore[method-assign]
+        return model
+
+    def test_early_stopping_best_weight_restoration_and_manifest_provenance(self) -> None:
+        raw_df, X, y, meta = self._build_training_bundle(n_hours=60, sensors=("S1",))
+        _make_deterministic_model = self._make_deterministic_val_loss_model
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+
+            # 1. Validation present, max_epochs finishes without patience triggering ->
+            # best_weights MUST still be restored (matching checkpoint & best_epoch=2) and
+            # early_stopping_triggered must be False.
+            ckpt_max = tmp / "max_epochs.keras"
+            model_max = _make_deterministic_model([0.8, 0.2, 0.5])
+            smearing_seen_preds: list[np.ndarray] = []
+
+            def _capture_predict(m, x_arr, batch_size=256):
+                val = np.full((len(x_arr),), float(m.get_weights()[-1][0]), dtype=np.float32)
+                smearing_seen_preds.append(val)
+                return val
+
+            with (
+                patch("src.models.training.build_cnn", return_value=model_max),
+                patch("src.models.training.predict_model", side_effect=_capture_predict),
+            ):
+                res_max = train_deep_learning_model(
+                    "cnn",
+                    X,
+                    y,
+                    meta,
+                    config={
+                        "models": {
+                            "cnn": {"epochs": 3, "batch_size": 8, "early_stopping_patience": 5},
+                            "transform": {"pm25_target": "log1p", "apply_duan_smearing": True},
+                        }
+                    },
+                    checkpoint_path=ckpt_max,
+                )
+
+            self.assertTrue(res_max["early_stopping_applied"])
+            self.assertTrue(res_max["early_stopping_enabled"])
+            self.assertFalse(res_max["early_stopping_triggered"])
+            self.assertEqual(res_max["stopped_epoch"], 0)
+            self.assertEqual(res_max["best_epoch"], 2)
+            self.assertEqual(res_max["epochs_trained"], 3)
+            self.assertAlmostEqual(float(res_max["model"].get_weights()[-1][0]), 2.0, places=6)
+            self.assertAlmostEqual(float(smearing_seen_preds[0][0]), 2.0, places=6)
+
+            reloaded_max = tf.keras.models.load_model(str(ckpt_max))
+            self.assertAlmostEqual(float(reloaded_max.get_weights()[-1][0]), 2.0, places=6)
+
+            # 2. Patience triggers -> early_stopping_triggered=True, stopped_epoch > 0, best weights retained
+            ckpt_trig = tmp / "triggered.keras"
+            model_trig = _make_deterministic_model([0.6, 0.15, 0.4, 0.7, 0.9])
+            with patch("src.models.training.build_cnn", return_value=model_trig):
+                res_trig = train_deep_learning_model(
+                    "cnn",
+                    X,
+                    y,
+                    meta,
+                    config={
+                        "models": {
+                            "cnn": {"epochs": 5, "batch_size": 8, "early_stopping_patience": 2},
+                        }
+                    },
+                    checkpoint_path=ckpt_trig,
+                )
+            self.assertTrue(res_trig["early_stopping_applied"])
+            self.assertTrue(res_trig["early_stopping_enabled"])
+            self.assertTrue(res_trig["early_stopping_triggered"])
+            self.assertEqual(res_trig["stopped_epoch"], 3)
+            self.assertEqual(res_trig["best_epoch"], 2)
+            self.assertEqual(res_trig["epochs_trained"], 4)
+            self.assertAlmostEqual(float(res_trig["model"].get_weights()[-1][0]), 2.0, places=6)
+            reloaded_trig = tf.keras.models.load_model(str(ckpt_trig))
+            self.assertAlmostEqual(float(reloaded_trig.get_weights()[-1][0]), 2.0, places=6)
+
+            # 3. Non-finite val_loss across all epochs -> best_epoch is None and invalid restore is avoided
+            model_nan = _make_deterministic_model([float("nan"), float("nan")])
+            with patch("src.models.training.build_cnn", return_value=model_nan):
+                res_nan = train_deep_learning_model(
+                    "cnn",
+                    X,
+                    y,
+                    meta,
+                    config={
+                        "models": {
+                            "cnn": {"epochs": 2, "batch_size": 8, "early_stopping_patience": 5},
+                        }
+                    },
+                )
+            self.assertTrue(res_nan["early_stopping_enabled"])
+            self.assertFalse(res_nan["early_stopping_triggered"])
+            self.assertEqual(res_nan["stopped_epoch"], 0)
+            self.assertIsNone(res_nan["best_epoch"])
+            self.assertAlmostEqual(float(res_nan["model"].get_weights()[-1][0]), 2.0, places=6)
+
+            # 4. Propagation into history.json and run_manifest.json via runner
+            panel_csv = tmp / "es_panel.csv"
+            panel_df = _make_panel(n_hours=100, sensors=("S1", "S2", "S3", "S4", "S5", "S6"))
+            panel_df.to_csv(panel_csv, index=False, date_format="%Y-%m-%dT%H:%M:%SZ")
+            es_out = tmp / "es_runner_out"
+            model_runner = _make_deterministic_model([0.9, 0.3, 0.7])
+            with patch("src.models.training.build_cnn", return_value=model_runner):
+                idx = run_dl_experiment_matrix(
+                    dataset_path=panel_csv,
+                    output_dir=es_out,
+                    config={
+                        "models": {
+                            "cnn": {"epochs": 3, "batch_size": 8, "early_stopping_patience": 5},
+                        }
+                    },
+                    availabilities=[0.9],
+                    imputations=["mean"],
+                    models=["cnn"],
+                    run_seeds=[42],
+                    save_checkpoints=True,
+                    fail_fast=True,
+                )
+            cell_dir = es_out / "avail_0.9" / "mask_42" / "imp_mean" / "model_cnn" / "seed_42"
+            saved_hist = json.loads((cell_dir / "history.json").read_text(encoding="utf-8"))
+            saved_man = json.loads((cell_dir / "run_manifest.json").read_text(encoding="utf-8"))
+            reloaded_ckpt = tf.keras.models.load_model(cell_dir / "checkpoint.keras")
+            self.assertAlmostEqual(float(reloaded_ckpt.get_weights()[-1][0]), 2.0, places=6)
+            for payload in (saved_hist, saved_man, idx["cells"][0]):
+                self.assertTrue(payload["early_stopping_applied"])
+                self.assertTrue(payload["early_stopping_enabled"])
+                self.assertFalse(payload["early_stopping_triggered"])
+                self.assertEqual(payload["stopped_epoch"], 0)
+                self.assertEqual(payload["best_epoch"], 2)
+                self.assertEqual(payload["epochs_trained"], 3)
+
+    def test_early_stopping_non_finite_sequences_and_checkpoint_resume_policy(self) -> None:
+        _, X, y, meta = self._build_training_bundle(n_hours=60, sensors=("S1",))
+        nan = float("nan")
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+
+            # A. Leading/intervening NaNs with finite improvements preserve best_epoch, model, & checkpoint
+            finite_after_nan_cases = [
+                ("nan_then_down", [nan, 0.4, 0.3], 5, 3, 3.0),
+                ("nan_best_middle", [nan, 0.3, 0.4], 5, 2, 2.0),
+                ("middle_nan", [0.4, nan, 0.3], 5, 3, 3.0),
+            ]
+            for name, seq, patience, exp_best_epoch, exp_weight in finite_after_nan_cases:
+                ckpt_path = tmp / f"{name}.keras"
+                det_model = self._make_deterministic_val_loss_model(seq)
+                with patch("src.models.training.build_cnn", return_value=det_model):
+                    res = train_deep_learning_model(
+                        "cnn",
+                        X,
+                        y,
+                        meta,
+                        config={"models": {"cnn": {"epochs": 3, "batch_size": 8, "early_stopping_patience": patience}}},
+                        checkpoint_path=ckpt_path,
+                    )
+                self.assertTrue(res["early_stopping_applied"])
+                self.assertTrue(res["early_stopping_enabled"])
+                self.assertFalse(res["early_stopping_triggered"])
+                self.assertEqual(res["stopped_epoch"], 0)
+                self.assertEqual(res["best_epoch"], exp_best_epoch)
+                self.assertEqual(res["checkpoint_path"], str(ckpt_path))
+                self.assertTrue(ckpt_path.exists())
+                self.assertAlmostEqual(float(res["model"].get_weights()[-1][0]), exp_weight, places=6)
+                reloaded = tf.keras.models.load_model(str(ckpt_path))
+                self.assertAlmostEqual(float(reloaded.get_weights()[-1][0]), exp_weight, places=6)
+
+            # B. [NaN, NaN, NaN] with patience=5 -> no best_epoch, keeps final epoch 3 weights, checkpoint_path=None
+            ckpt_nan5 = tmp / "all_nan_p5.keras"
+            model_nan5 = self._make_deterministic_val_loss_model([nan, nan, nan])
+            with patch("src.models.training.build_cnn", return_value=model_nan5):
+                res_nan5 = train_deep_learning_model(
+                    "cnn",
+                    X,
+                    y,
+                    meta,
+                    config={"models": {"cnn": {"epochs": 3, "batch_size": 8, "early_stopping_patience": 5}}},
+                    checkpoint_path=ckpt_nan5,
+                )
+            self.assertTrue(res_nan5["early_stopping_applied"])
+            self.assertTrue(res_nan5["early_stopping_enabled"])
+            self.assertFalse(res_nan5["early_stopping_triggered"])
+            self.assertEqual(res_nan5["stopped_epoch"], 0)
+            self.assertIsNone(res_nan5["best_epoch"])
+            self.assertIsNone(res_nan5["checkpoint_path"])
+            self.assertFalse(ckpt_nan5.exists())
+            self.assertAlmostEqual(float(res_nan5["model"].get_weights()[-1][0]), 3.0, places=6)
+
+            # C. [NaN, NaN, NaN] with patience=2 -> patience triggers, must NOT restore epoch 1 weights (stays at epoch 2)
+            ckpt_nan2 = tmp / "all_nan_p2.keras"
+            model_nan2 = self._make_deterministic_val_loss_model([nan, nan, nan])
+            with patch("src.models.training.build_cnn", return_value=model_nan2):
+                res_nan2 = train_deep_learning_model(
+                    "cnn",
+                    X,
+                    y,
+                    meta,
+                    config={"models": {"cnn": {"epochs": 3, "batch_size": 8, "early_stopping_patience": 2}}},
+                    checkpoint_path=ckpt_nan2,
+                )
+            self.assertTrue(res_nan2["early_stopping_applied"])
+            self.assertTrue(res_nan2["early_stopping_enabled"])
+            self.assertTrue(res_nan2["early_stopping_triggered"])
+            self.assertEqual(res_nan2["stopped_epoch"], 1)
+            self.assertEqual(res_nan2["epochs_trained"], 2)
+            self.assertIsNone(res_nan2["best_epoch"])
+            self.assertIsNone(res_nan2["checkpoint_path"])
+            self.assertFalse(ckpt_nan2.exists())
+            self.assertAlmostEqual(float(res_nan2["model"].get_weights()[-1][0]), 2.0, places=6)
+
+            # D. Infinite val_loss values are likewise never cached or restored
+            ckpt_inf = tmp / "all_inf_p2.keras"
+            model_inf = self._make_deterministic_val_loss_model([float("inf"), float("-inf"), float("inf")])
+            with patch("src.models.training.build_cnn", return_value=model_inf):
+                res_inf = train_deep_learning_model(
+                    "cnn",
+                    X,
+                    y,
+                    meta,
+                    config={"models": {"cnn": {"epochs": 3, "batch_size": 8, "early_stopping_patience": 2}}},
+                    checkpoint_path=ckpt_inf,
+                )
+            self.assertTrue(res_inf["early_stopping_triggered"])
+            self.assertEqual(res_inf["stopped_epoch"], 1)
+            self.assertIsNone(res_inf["best_epoch"])
+            self.assertIsNone(res_inf["checkpoint_path"])
+            self.assertFalse(ckpt_inf.exists())
+            self.assertAlmostEqual(float(res_inf["model"].get_weights()[-1][0]), 2.0, places=6)
+
+            # E. Runner provenance + resume policy for all-NaN run vs missing finite checkpoint
+            panel_csv = tmp / "nan_panel.csv"
+            panel_df = _make_panel(n_hours=100, sensors=("S1", "S2", "S3", "S4", "S5", "S6"))
+            panel_df.to_csv(panel_csv, index=False, date_format="%Y-%m-%dT%H:%M:%SZ")
+            out_dir = tmp / "nan_runner_out"
+
+            cnn_nan_model = self._make_deterministic_val_loss_model([nan, nan, nan])
+            with patch("src.models.training.build_cnn", return_value=cnn_nan_model):
+                idx_first = run_dl_experiment_matrix(
+                    dataset_path=panel_csv,
+                    output_dir=out_dir,
+                    config={"models": {"cnn": {"epochs": 3, "batch_size": 8, "early_stopping_patience": 5}}},
+                    availabilities=[0.9],
+                    imputations=["mean"],
+                    models=["cnn"],
+                    run_seeds=[42],
+                    save_checkpoints=True,
+                    fail_fast=True,
+                )
+
+            cnn_dir = out_dir / "avail_0.9" / "mask_42" / "imp_mean" / "model_cnn" / "seed_42"
+            cnn_man = json.loads((cnn_dir / "run_manifest.json").read_text(encoding="utf-8"))
+            cnn_hist = json.loads((cnn_dir / "history.json").read_text(encoding="utf-8"))
+            self.assertFalse((cnn_dir / "checkpoint.keras").exists())
+            self.assertIsNone(cnn_man["best_epoch"])
+            self.assertIsNone(cnn_man["artifacts"]["checkpoint_keras"])
+            self.assertIsNone(cnn_hist["best_epoch"])
+            self.assertNotIn("checkpoint_keras", cnn_hist)
+            self.assertIsNone(idx_first["cells"][0]["artifacts"]["checkpoint_keras"])
+
+            # Incrementally resume CNN while running LSTM (with finite losses and real checkpoint)
+            lstm_fin_model = self._make_deterministic_val_loss_model([0.9, 0.3, 0.7])
+            with (
+                patch("src.models.training.build_cnn", side_effect=AssertionError("CNN should resume cleanly without retraining")),
+                patch("src.models.training.build_lstm", return_value=lstm_fin_model),
+            ):
+                idx_resumed = run_dl_experiment_matrix(
+                    dataset_path=panel_csv,
+                    output_dir=out_dir,
+                    config={
+                        "models": {
+                            "cnn": {"epochs": 3, "batch_size": 8, "early_stopping_patience": 5},
+                            "lstm": {"epochs": 3, "batch_size": 8, "early_stopping_patience": 5},
+                        }
+                    },
+                    availabilities=[0.9],
+                    imputations=["mean"],
+                    models=["cnn", "lstm"],
+                    run_seeds=[42],
+                    save_checkpoints=True,
+                    resume=True,
+                    fail_fast=True,
+                )
+            by_model = {c["model"]: c for c in idx_resumed["cells"]}
+            self.assertEqual(by_model["cnn"]["runner_action"], "resumed_skipped")
+            self.assertIsNone(by_model["cnn"]["artifacts"]["checkpoint_keras"])
+            self.assertEqual(by_model["lstm"]["runner_action"], "executed")
+            self.assertIsNotNone(by_model["lstm"]["artifacts"]["checkpoint_keras"])
+            self.assertTrue(idx_resumed["condition_consistency"][0]["keys_verified_identical"])
+
+            # Deleting LSTM's checkpoint or tampering checkpoint_keras=None must fail resume clearly
+            lstm_dir = out_dir / "avail_0.9" / "mask_42" / "imp_mean" / "model_lstm" / "seed_42"
+            (lstm_dir / "checkpoint.keras").unlink()
+            with self.assertRaisesRegex(ValueError, "Missing or empty checkpoint.keras"):
+                run_dl_experiment_matrix(
+                    dataset_path=panel_csv,
+                    output_dir=out_dir,
+                    config={
+                        "models": {
+                            "cnn": {"epochs": 3, "batch_size": 8, "early_stopping_patience": 5},
+                            "lstm": {"epochs": 3, "batch_size": 8, "early_stopping_patience": 5},
+                        }
+                    },
+                    availabilities=[0.9],
+                    imputations=["mean"],
+                    models=["cnn", "lstm"],
+                    run_seeds=[42],
+                    save_checkpoints=True,
+                    resume=True,
+                    fail_fast=True,
+                )
+            tampered_man = json.loads((lstm_dir / "run_manifest.json").read_text(encoding="utf-8"))
+            tampered_man["artifacts"]["checkpoint_keras"] = None
+            (lstm_dir / "run_manifest.json").write_text(json.dumps(tampered_man, indent=2), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Missing or empty checkpoint.keras"):
+                run_dl_experiment_matrix(
+                    dataset_path=panel_csv,
+                    output_dir=out_dir,
+                    config={
+                        "models": {
+                            "cnn": {"epochs": 3, "batch_size": 8, "early_stopping_patience": 5},
+                            "lstm": {"epochs": 3, "batch_size": 8, "early_stopping_patience": 5},
+                        }
+                    },
+                    availabilities=[0.9],
+                    imputations=["mean"],
+                    models=["cnn", "lstm"],
+                    run_seeds=[42],
+                    save_checkpoints=True,
+                    resume=True,
+                    fail_fast=True,
+                )
 
     def test_checkpoint_creation_reload_and_no_silent_overwrite(self) -> None:
         raw_df, X, y, meta = self._build_training_bundle(n_hours=55, sensors=("S1",))
