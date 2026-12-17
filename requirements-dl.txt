@@ -1,0 +1,18 @@
+# Member 4 (Deep Learning) TensorFlow/Keras environment dependencies
+#
+# - TensorFlow 2.14.0 follows the project implementation contract
+#   (docs/DWDM_PM25_Four_Member_Implementation_Contract.md).
+# - NumPy 1.26.4 is used for compatibility with this TensorFlow 2.14.0
+#   environment (and matches pandas 2.3.3 / scipy 1.15.3 constraints).
+# - Standalone specification: do NOT add `-r requirements.txt` because shared
+#   `requirements.txt` and `pyproject.toml` retain `numpy==2.2.6` and must not
+#   be modified for non-DL members.
+# - Do not run `pip install -e .` on top of this environment without relaxing
+#   the NumPy pin in `pyproject.toml`.
+
+tensorflow==2.14.0
+numpy==1.26.4
+pandas==2.3.3
+PyYAML==6.0.3
+requests==2.34.2
+scipy==1.15.3

@@ -1,0 +1,138 @@
+# Deep learning model configurations for Member 4
+# Paper: Chowdhury et al. (2026), Scientific Reports 16, Article 29970
+#
+# All architecture and training hyperparameters below reflect the paper's
+# reported settings where explicitly specified. Any parameter left ambiguous
+# in the paper is marked as a provisional implementation assumption.
+
+models:
+  # Optional model-training seed override (null inherits project.seed from configs/base.yaml -> 42).
+  # Paper numeric seed is unspecified.
+  seed: null
+
+  sequence:
+    lookback_hours: 24
+    horizon_hours: 1
+    features:
+      - "pm25"
+      - "temperature_c"
+      - "relative_humidity_pct"
+      - "wind_speed_mps"
+      - "wind_direction_deg"
+      - "latitude"
+      - "longitude"
+      - "altitude_m"
+    met_nan_policy: "drop"
+
+  data_adapter:
+    # Provisional assumption pending Member 1-4 sign-off:
+    # Average raw pm25_atm_a and pm25_atm_b independently per row only when
+    # both channels are observed, finite, and non-negative. Single-channel
+    # fallback and A/B saturation filtering remain unresolved decisions.
+    channel_rule: "atm_ab_mean_both"
+    dual_channel_required: true
+    ab_qc_applied: false
+
+  split:
+    strategy: "chronological"
+    # "global_timestamp" shares wall-clock boundaries across all sensors so no
+    # sensor's training data overlaps another sensor's test period.
+    # "per_sensor_count" splits each sensor independently by row count (legacy).
+    boundary_mode: "global_timestamp"
+    train_fraction: 0.72
+    val_fraction: 0.08
+    test_fraction: 0.20
+
+  scaling:
+    method: "standard"
+    scope: "global"
+
+  transform:
+    pm25_target: "log1p"
+    target_scaling: "none"
+    apply_duan_smearing: true
+
+  training:
+    missing_validation_policy: "error"  # "error" | "train_without_early_stopping"
+    shuffle_train_batches: true
+    checkpoint_filename_template: "{model_name}_seed{seed}_best.keras"
+    overwrite_checkpoints: false
+
+  experiment:
+    output_dir: "outputs/dl_experiments"
+    availabilities: [0.9, 0.6, 0.3]
+    imputations: ["none", "kriging", "mean", "knn"]
+    dl_models: ["cnn", "lstm", "lstm_am"]
+    # Seed inheritance (null means inherit upstream; never treated as a numeric seed):
+    # - mask_seed: explicit arg -> models.experiment.mask_seed -> missingness.seed -> project.seed -> 42
+    # - run_seeds: explicit arg -> models.experiment.run_seeds -> [models.seed] -> [project.seed] -> [42]
+    mask_seed: null
+    run_seeds: null
+    save_splits: ["test"]
+    save_checkpoints: true
+    require_full_sensor_coverage: false
+    kriging_variogram_mode: "config_default"  # "config_default" | "per_timestamp_ols"
+
+  cnn:
+    conv_filters: 64
+    kernel_size: 5
+    conv_activation: "relu"
+    conv_padding: "valid"
+    pool_size: 2
+    dropout_rate: 0.3
+    dense_units: 32
+    dense_activation: "relu"
+    output_units: 1
+    optimizer: "adam"
+    learning_rate: 0.0001
+    loss: "mse"
+    metrics:
+      - "mae"
+      - "rmse"
+    batch_size: 64
+    epochs: 200
+    early_stopping_patience: 10
+
+  lstm:
+    # Paper-labeled "LSTM" is a stacked Bidirectional LSTM (BiLSTM).
+    bilstm_1_units: 64
+    dropout_1_rate: 0.3
+    bilstm_2_units: 32
+    dropout_2_rate: 0.3
+    output_units: 1
+    output_l2_reg: 0.01
+    optimizer: "adam"
+    learning_rate: 0.001
+    loss: "mse"
+    metrics:
+      - "mae"
+      - "rmse"
+    batch_size: 16
+    epochs: 200
+    early_stopping_patience: 10
+
+  lstm_am:
+    # Reproduction assumption documented in src/models/lstm_attention.py:
+    # Paper's Table 7 lists "Reshape to 64" after Attention, which is ambiguous
+    # because BiLSTM(64, return_sequences=True) + Attention produces (batch, 24, 128).
+    # Instead of reshaping features into extra timesteps, this implementation uses a
+    # trainable per-timestep Dense(64) linear projection (project_to_64) to map
+    # (batch, 24, 128) -> (batch, 24, 64) before BiLSTM(32) -> Dropout -> Dense(1).
+    bilstm_1_units: 64
+    attention_type: "dot"  # "dot" (tf.keras.layers.Attention) | "additive" (tf.keras.layers.AdditiveAttention)
+    projection_units: 64
+    bilstm_2_units: 32
+    # Paper/contract Table 7 specifies Dropout without a numeric rate;
+    # 0.3 is adopted as a provisional assumption matching CNN and LSTM.
+    dropout_rate: 0.3
+    output_units: 1
+    output_l2_reg: 0.0
+    optimizer: "adam"
+    learning_rate: 0.001
+    loss: "mse"
+    metrics:
+      - "mae"
+      - "rmse"
+    batch_size: 16
+    epochs: 200
+    early_stopping_patience: 10
