@@ -52,7 +52,7 @@ from src.models.sequences import (
     build_sequences,
     summarize_sequence_retention,
 )
-from scripts.run_dl_experiments import main as cli_main
+from scripts.run_dl_experiments import build_arg_parser, main as cli_main
 from src.models.training import (
     PREDICTION_COLUMNS,
     _resolve_seed,
@@ -3234,6 +3234,269 @@ class TestPerSensorRetentionAndSplitDiagnostics(unittest.TestCase):
         # Invalid non-bool require_full_sensor_coverage raises ConfigError at load time
         with self.assertRaises(ConfigError):
             load_experiment_config(overrides={"models": {"experiment": {"require_full_sensor_coverage": "yes"}}})
+
+    def test_cli_pm25_target_and_coverage_flags_isolation_resume_and_provenance(self) -> None:
+        # 1. Parser tri-state defaults and mutually exclusive coverage flags
+        parser = build_arg_parser()
+        default_ns = parser.parse_args(["--smoke"])
+        self.assertIsNone(default_ns.pm25_target)
+        self.assertIsNone(default_ns.require_full_sensor_coverage)
+
+        req_ns = parser.parse_args(["--smoke", "--require-full-sensor-coverage", "--pm25-target", "none"])
+        self.assertTrue(req_ns.require_full_sensor_coverage)
+        self.assertEqual(req_ns.pm25_target, "none")
+
+        allow_ns = parser.parse_args(["--smoke", "--allow-partial-sensor-coverage", "--pm25-target", "log1p"])
+        self.assertFalse(allow_ns.require_full_sensor_coverage)
+        self.assertEqual(allow_ns.pm25_target, "log1p")
+
+        with self.assertRaises(SystemExit) as ctx_bad_target:
+            cli_main(["--smoke", "--pm25-target", "sqrt"])
+        self.assertNotEqual(ctx_bad_target.exception.code, 0)
+
+        with self.assertRaises(SystemExit) as ctx_mutex:
+            cli_main(["--smoke", "--require-full-sensor-coverage", "--allow-partial-sensor-coverage"])
+        self.assertNotEqual(ctx_mutex.exception.code, 0)
+
+        def _transform_aware_mock_train(model_name, X, y, metadata, config=None, *, splits=None, run_seed=None, **kwargs):
+            tr_mask = (splits == "train").to_numpy(dtype=bool)
+            t_state = fit_target_transformer(y[tr_mask], config=config)
+            if t_state["pm25_target"] == "log1p" and bool(t_state.get("apply_duan_smearing", True)):
+                t_state = dict(t_state)
+                t_state["smearing_factor"] = 1.05
+            return {
+                "model_name": model_name,
+                "model": object(),
+                "history": {"loss": [0.2], "val_loss": [0.25]},
+                "scaler_state": {"method": "standard", "scope": "global", "mean": [0.0] * 8, "scale": [1.0] * 8},
+                "target_state": t_state,
+                "splits": splits,
+                "run_seed": int(run_seed or 42),
+                "checkpoint_path": None,
+                "early_stopping_applied": True,
+                "epochs_trained": 1,
+                "batch_size": 16,
+                "max_epochs": 1,
+                "early_stopping_patience": 10,
+            }
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+
+            # 2. Separate output directories for log1p (YAML default) and none
+            out_log1p = tmp / "out_log1p"
+            out_none = tmp / "out_none"
+            syn_df = _make_panel(n_hours=80, sensors=("PA_SYN_01", "PA_SYN_02", "PA_SYN_03", "PA_SYN_04", "PA_SYN_05", "PA_SYN_06"))
+            syn_csv = tmp / "syn_panel.csv"
+            syn_df.to_csv(syn_csv, index=False, date_format="%Y-%m-%dT%H:%M:%SZ")
+
+            with (
+                patch("src.models.runner.train_deep_learning_model", side_effect=_transform_aware_mock_train),
+                patch("src.models.runner.predict_original_units", side_effect=lambda m, X_sub, s, t, batch_size=256: np.ones(len(X_sub), dtype=np.float32)),
+            ):
+                # Omitting --pm25-target inherits YAML default log1p
+                rc_log = cli_main([
+                    "--dataset", str(syn_csv),
+                    "--synthetic",
+                    "--output-dir", str(out_log1p),
+                    "--availabilities", "0.9",
+                    "--imputations", "mean",
+                    "--models", "cnn",
+                    "--no-checkpoints",
+                ])
+                self.assertEqual(rc_log, 0)
+
+                # Explicit --pm25-target none overrides target transform without clearing apply_duan_smearing
+                rc_none = cli_main([
+                    "--dataset", str(syn_csv),
+                    "--synthetic",
+                    "--output-dir", str(out_none),
+                    "--availabilities", "0.9",
+                    "--imputations", "mean",
+                    "--models", "cnn",
+                    "--pm25-target", "none",
+                    "--no-checkpoints",
+                ])
+                self.assertEqual(rc_none, 0)
+
+            man_log = json.loads(
+                (out_log1p / "avail_0.9" / "mask_42" / "imp_mean" / "model_cnn" / "seed_42" / "run_manifest.json").read_text(encoding="utf-8")
+            )
+            man_none = json.loads(
+                (out_none / "avail_0.9" / "mask_42" / "imp_mean" / "model_cnn" / "seed_42" / "run_manifest.json").read_text(encoding="utf-8")
+            )
+            idx_log = json.loads((out_log1p / "experiment_index.json").read_text(encoding="utf-8"))
+            idx_none = json.loads((out_none / "experiment_index.json").read_text(encoding="utf-8"))
+
+            self.assertEqual(man_log["configuration"]["transform"]["pm25_target"], "log1p")
+            self.assertEqual(man_log["target_state"]["pm25_target"], "log1p")
+            self.assertIsNotNone(man_log["target_state"]["smearing_factor"])
+            self.assertFalse(man_log["require_full_sensor_coverage"])
+            self.assertFalse(idx_log["require_full_sensor_coverage"])
+
+            self.assertEqual(man_none["configuration"]["transform"]["pm25_target"], "none")
+            self.assertTrue(man_none["configuration"]["transform"]["apply_duan_smearing"])
+            self.assertEqual(man_none["target_state"]["pm25_target"], "none")
+            self.assertIsNone(man_none["target_state"]["smearing_factor"])
+
+            # 3. Transform mismatch rejection on --resume in the same output_dir
+            with self.assertRaises(SystemExit) as ctx_mismatch:
+                cli_main([
+                    "--dataset", str(syn_csv),
+                    "--synthetic",
+                    "--output-dir", str(out_log1p),
+                    "--availabilities", "0.9",
+                    "--imputations", "mean",
+                    "--models", "cnn",
+                    "--pm25-target", "none",
+                    "--no-checkpoints",
+                    "--resume",
+                ])
+            self.assertNotEqual(ctx_mismatch.exception.code, 0)
+
+            # 4. Backward compatibility: legacy manifest missing top-level require_full_sensor_coverage resumes cleanly
+            man_log_path = out_log1p / "avail_0.9" / "mask_42" / "imp_mean" / "model_cnn" / "seed_42" / "run_manifest.json"
+            legacy_man = dict(man_log)
+            legacy_man.pop("require_full_sensor_coverage", None)
+            man_log_path.write_text(json.dumps(legacy_man, indent=2), encoding="utf-8")
+            with patch(
+                "src.models.runner.train_deep_learning_model",
+                side_effect=AssertionError("Should resume cleanly without retraining"),
+            ):
+                rc_legacy = cli_main([
+                    "--dataset", str(syn_csv),
+                    "--synthetic",
+                    "--output-dir", str(out_log1p),
+                    "--availabilities", "0.9",
+                    "--imputations", "mean",
+                    "--models", "cnn",
+                    "--no-checkpoints",
+                    "--resume",
+                ])
+            self.assertEqual(rc_legacy, 0)
+
+            # 5. Partial sensor coverage CLI flags & YAML inheritance / override precedence
+            partial_df = _make_panel(n_hours=80, sensors=("PA_SYN_01", "PA_SYN_02", "PA_SYN_03", "PA_SYN_04", "PA_SYN_05", "PA_SYN_06"))
+            t0 = pd.Timestamp("2023-06-01T00:00:00Z")
+            partial_df.loc[(partial_df["sensor_id"] == "PA_SYN_06") & (partial_df["timestamp"] >= t0 + pd.Timedelta(hours=56)), "wind_speed_mps"] = np.nan
+            partial_csv = tmp / "partial_panel.csv"
+            partial_df.to_csv(partial_csv, index=False, date_format="%Y-%m-%dT%H:%M:%SZ")
+
+            # Omitting flag inherits YAML false -> warns and completes
+            with (
+                patch("src.models.runner.train_deep_learning_model", side_effect=_transform_aware_mock_train),
+                patch("src.models.runner.predict_original_units", side_effect=lambda m, X_sub, s, t, batch_size=256: np.ones(len(X_sub), dtype=np.float32)),
+                warnings.catch_warnings(record=True) as caught_default,
+            ):
+                warnings.simplefilter("always")
+                rc_p_def = cli_main([
+                    "--dataset", str(partial_csv),
+                    "--synthetic",
+                    "--output-dir", str(tmp / "partial_default"),
+                    "--availabilities", "0.9",
+                    "--imputations", "mean",
+                    "--models", "cnn",
+                    "--no-checkpoints",
+                ])
+            self.assertEqual(rc_p_def, 0)
+            self.assertTrue(any("PARTIAL_SENSOR_COVERAGE" in str(w.message) for w in caught_default))
+
+            # Explicit --require-full-sensor-coverage overrides YAML false and rejects BEFORE training
+            with (
+                patch("src.models.runner.train_deep_learning_model", side_effect=_transform_aware_mock_train) as mock_strict_train,
+                self.assertRaises(SystemExit) as ctx_strict,
+            ):
+                cli_main([
+                    "--dataset", str(partial_csv),
+                    "--synthetic",
+                    "--output-dir", str(tmp / "partial_strict_cli"),
+                    "--availabilities", "0.9",
+                    "--imputations", "mean",
+                    "--models", "cnn",
+                    "--no-checkpoints",
+                    "--require-full-sensor-coverage",
+                ])
+            self.assertEqual(ctx_strict.exception.code, 2)
+            self.assertEqual(mock_strict_train.call_count, 0)
+
+            # Simulate YAML having require_full_sensor_coverage=true:
+            # omitted flag preserves YAML true (rejects before training), while
+            # --allow-partial-sensor-coverage overrides YAML true cleanly.
+            real_load_cfg = load_experiment_config
+
+            def _yaml_strict_loader(*args, **kwargs):
+                loaded = real_load_cfg(*args, **kwargs)
+                loaded["models"]["experiment"]["require_full_sensor_coverage"] = True
+                return loaded
+
+            with (
+                patch("src.models.runner.load_experiment_config", side_effect=_yaml_strict_loader),
+                patch("src.models.runner.train_deep_learning_model", side_effect=_transform_aware_mock_train) as mock_yaml_train,
+                self.assertRaises(SystemExit) as ctx_yaml_strict,
+            ):
+                cli_main([
+                    "--dataset", str(partial_csv),
+                    "--synthetic",
+                    "--output-dir", str(tmp / "partial_yaml_strict"),
+                    "--availabilities", "0.9",
+                    "--imputations", "mean",
+                    "--models", "cnn",
+                    "--no-checkpoints",
+                ])
+            self.assertEqual(ctx_yaml_strict.exception.code, 2)
+            self.assertEqual(mock_yaml_train.call_count, 0)
+
+            out_allow = tmp / "partial_allow_override"
+            with (
+                patch("src.models.runner.load_experiment_config", side_effect=_yaml_strict_loader),
+                patch("src.models.runner.train_deep_learning_model", side_effect=_transform_aware_mock_train) as mock_allow_train,
+                patch("src.models.runner.predict_original_units", side_effect=lambda m, X_sub, s, t, batch_size=256: np.ones(len(X_sub), dtype=np.float32)),
+                warnings.catch_warnings(record=True),
+            ):
+                warnings.simplefilter("always")
+                rc_allow = cli_main([
+                    "--dataset", str(partial_csv),
+                    "--synthetic",
+                    "--output-dir", str(out_allow),
+                    "--availabilities", "0.9",
+                    "--imputations", "mean",
+                    "--models", "cnn",
+                    "--no-checkpoints",
+                    "--allow-partial-sensor-coverage",
+                ])
+            self.assertEqual(rc_allow, 0)
+            self.assertEqual(mock_allow_train.call_count, 1)
+
+            allow_man = json.loads(
+                (out_allow / "avail_0.9" / "mask_42" / "imp_mean" / "model_cnn" / "seed_42" / "run_manifest.json").read_text(encoding="utf-8")
+            )
+            allow_idx = json.loads((out_allow / "experiment_index.json").read_text(encoding="utf-8"))
+            self.assertFalse(allow_man["require_full_sensor_coverage"])
+            self.assertFalse(allow_idx["require_full_sensor_coverage"])
+
+            # Complete dataset with --require-full-sensor-coverage records True in both manifests
+            out_full_strict = tmp / "full_strict_true"
+            with (
+                patch("src.models.runner.train_deep_learning_model", side_effect=_transform_aware_mock_train),
+                patch("src.models.runner.predict_original_units", side_effect=lambda m, X_sub, s, t, batch_size=256: np.ones(len(X_sub), dtype=np.float32)),
+            ):
+                rc_full = cli_main([
+                    "--dataset", str(syn_csv),
+                    "--synthetic",
+                    "--output-dir", str(out_full_strict),
+                    "--availabilities", "0.9",
+                    "--imputations", "mean",
+                    "--models", "cnn",
+                    "--no-checkpoints",
+                    "--require-full-sensor-coverage",
+                ])
+            self.assertEqual(rc_full, 0)
+            strict_man = json.loads(
+                (out_full_strict / "avail_0.9" / "mask_42" / "imp_mean" / "model_cnn" / "seed_42" / "run_manifest.json").read_text(encoding="utf-8")
+            )
+            strict_idx = json.loads((out_full_strict / "experiment_index.json").read_text(encoding="utf-8"))
+            self.assertTrue(strict_man["require_full_sensor_coverage"])
+            self.assertTrue(strict_idx["require_full_sensor_coverage"])
 
 
 if __name__ == "__main__":

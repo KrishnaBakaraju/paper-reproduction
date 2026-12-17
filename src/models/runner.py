@@ -1498,6 +1498,7 @@ def _execute_prepared_cell(
     split_audit: dict[str, Any],
     sensor_diagnostics: dict[str, Any],
     kriging_variogram_mode: str,
+    require_full_sensor_coverage: bool = False,
     adapter_provenance: dict[str, Any],
     seed_provenance: dict[str, Any],
     X: np.ndarray,
@@ -1597,6 +1598,7 @@ def _execute_prepared_cell(
         "dataset_path_resolved": resolved_dataset_path,
         "is_synthetic": bool(is_synthetic),
         "kriging_variogram_mode": kriging_variogram_mode,
+        "require_full_sensor_coverage": bool(require_full_sensor_coverage),
         "data_adapter": adapter_provenance,
         "purpose": (
             "SYNTHETIC SOFTWARE-TESTING ONLY (not research results)."
@@ -1882,6 +1884,7 @@ def run_dl_experiment_cell(
     save_splits: tuple[str, ...] | list[str] | None = None,
     save_checkpoints: bool | None = None,
     kriging_variogram_mode: str | None = None,
+    require_full_sensor_coverage: bool | None = None,
     is_synthetic: bool | None = None,
     resume: bool = False,
     overwrite: bool = False,
@@ -1923,6 +1926,7 @@ def run_dl_experiment_matrix(
     save_splits: list[str] | tuple[str, ...] | None = None,
     save_checkpoints: bool | None = None,
     kriging_variogram_mode: str | None = None,
+    require_full_sensor_coverage: bool | None = None,
     is_synthetic: bool | None = None,
     resume: bool = False,
     overwrite: bool = False,
@@ -1970,7 +1974,15 @@ def run_dl_experiment_matrix(
         if save_checkpoints is not None
         else exp_cfg.get("save_checkpoints", True)
     )
-    eff_require_full_coverage = bool(exp_cfg.get("require_full_sensor_coverage", False))
+    if require_full_sensor_coverage is not None and not isinstance(require_full_sensor_coverage, bool):
+        raise ValueError(
+            f"require_full_sensor_coverage must be a boolean or None, got {require_full_sensor_coverage!r}."
+        )
+    eff_require_full_coverage = bool(
+        require_full_sensor_coverage
+        if require_full_sensor_coverage is not None
+        else exp_cfg.get("require_full_sensor_coverage", False)
+    )
     eff_kriging_mode = str(
         kriging_variogram_mode
         if kriging_variogram_mode is not None
@@ -2154,6 +2166,7 @@ def run_dl_experiment_matrix(
                             split_audit=split_audit,
                             sensor_diagnostics=sensor_diagnostics,
                             kriging_variogram_mode=eff_kriging_mode,
+                            require_full_sensor_coverage=eff_require_full_coverage,
                             adapter_provenance=adapter_provenance,
                             seed_provenance={
                                 "mask_seed": eff_mask_seed,
@@ -2332,6 +2345,7 @@ def run_dl_experiment_matrix(
         "imputations": imp_list,
         "models": model_list,
         "kriging_variogram_mode": eff_kriging_mode,
+        "require_full_sensor_coverage": eff_require_full_coverage,
         "strict_leakage_free": (
             len(all_risks) == 0
             and all(bool(c["strict_leakage_free"]) for c in condition_consistency)

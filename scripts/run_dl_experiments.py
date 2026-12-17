@@ -29,7 +29,11 @@ from src.models.runner import (
     load_experiment_config,
     run_dl_experiment_matrix,
 )
-from src.models.training import VALID_DL_MODELS, VALID_SPLIT_BOUNDARY_MODES
+from src.models.training import (
+    VALID_DL_MODELS,
+    VALID_SPLIT_BOUNDARY_MODES,
+    VALID_TARGET_TRANSFORMS,
+)
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
@@ -122,6 +126,27 @@ def build_arg_parser() -> argparse.ArgumentParser:
         choices=list(VALID_KRIGING_VARIOGRAM_MODES),
         default=None,
         help="Kriging variogram mode ('config_default' or 'per_timestamp_ols').",
+    )
+    parser.add_argument(
+        "--pm25-target",
+        choices=list(VALID_TARGET_TRANSFORMS),
+        default=None,
+        help="PM2.5 target transformation ('log1p' or 'none'; inherits configs/models.yaml when omitted).",
+    )
+    cov_group = parser.add_mutually_exclusive_group()
+    cov_group.add_argument(
+        "--require-full-sensor-coverage",
+        dest="require_full_sensor_coverage",
+        action="store_true",
+        default=None,
+        help="Reject runs before training if any original sensor has zero test sequences.",
+    )
+    cov_group.add_argument(
+        "--allow-partial-sensor-coverage",
+        dest="require_full_sensor_coverage",
+        action="store_false",
+        default=None,
+        help="Allow partial sensor test coverage with a warning (overrides YAML require_full_sensor_coverage=true).",
     )
     parser.add_argument(
         "--resume",
@@ -246,6 +271,8 @@ def main(argv: list[str] | None = None) -> int:
     overrides: dict[str, Any] = {"models": {}}
     if args.met_nan_policy is not None:
         overrides["models"]["sequence"] = {"met_nan_policy": args.met_nan_policy}
+    if args.pm25_target is not None:
+        overrides["models"]["transform"] = {"pm25_target": args.pm25_target}
 
     split_ovr: dict[str, Any] = {}
     if args.split_fractions is not None:
@@ -283,6 +310,7 @@ def main(argv: list[str] | None = None) -> int:
             run_seeds=args.seeds,
             save_checkpoints=save_checkpoints,
             kriging_variogram_mode=args.kriging_variogram_mode,
+            require_full_sensor_coverage=args.require_full_sensor_coverage,
             is_synthetic=is_synthetic,
             resume=args.resume,
             overwrite=args.overwrite,
