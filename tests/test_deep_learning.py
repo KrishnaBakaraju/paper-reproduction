@@ -141,3 +141,131 @@ class TestDeepLearningModels(unittest.TestCase):
         )
         self.assertIn("duan_smearing_factor", meta_log)
         self.assertEqual(preds_log["scale"].unique().tolist(), ["original"])
+
+    def test_train_raises_on_non_finite_training_loss(self) -> None:
+        cfg = {"models": {"force_cpu": True}}
+        X_tr = np.ones((6, 4, 3), dtype=np.float32)
+        X_va = np.ones((4, 4, 3), dtype=np.float32)
+        y_va = np.zeros((4,), dtype=np.float32)
+
+        for bad_val in (np.nan, np.inf):
+            with self.subTest(bad_val=bad_val):
+                set_global_seed(42)
+                model = torch.nn.Sequential(torch.nn.Flatten(), torch.nn.Linear(12, 1))
+                y_tr = np.zeros((6,), dtype=np.float32)
+                y_tr[0] = bad_val
+                with self.assertRaisesRegex(ValueError, "Non-finite training loss"):
+                    train_pytorch_regressor(
+                        model,
+                        X_tr,
+                        y_tr,
+                        X_va,
+                        y_va,
+                        learning_rate=1e-3,
+                        batch_size=3,
+                        max_epochs=3,
+                        patience=2,
+                        seed=42,
+                        config=cfg,
+                    )
+
+    def test_train_raises_on_non_finite_validation_loss_and_missing_checkpoint(self) -> None:
+        cfg = {"models": {"force_cpu": True}}
+        X_tr = np.ones((6, 4, 3), dtype=np.float32)
+        y_tr = np.zeros((6,), dtype=np.float32)
+        X_va = np.ones((4, 4, 3), dtype=np.float32)
+
+        for bad_val in (np.nan, np.inf):
+            with self.subTest(bad_val=bad_val):
+                set_global_seed(42)
+                model = torch.nn.Sequential(torch.nn.Flatten(), torch.nn.Linear(12, 1))
+                y_va = np.zeros((4,), dtype=np.float32)
+                y_va[0] = bad_val
+                with self.assertRaisesRegex(ValueError, "Non-finite validation loss"):
+                    train_pytorch_regressor(
+                        model,
+                        X_tr,
+                        y_tr,
+                        X_va,
+                        y_va,
+                        learning_rate=1e-3,
+                        batch_size=3,
+                        max_epochs=3,
+                        patience=2,
+                        seed=42,
+                        config=cfg,
+                    )
+
+        with self.subTest(case="no_epochs_no_valid_checkpoint"):
+            set_global_seed(42)
+            model = torch.nn.Sequential(torch.nn.Flatten(), torch.nn.Linear(12, 1))
+            y_va = np.zeros((4,), dtype=np.float32)
+            with self.assertRaisesRegex(ValueError, "valid checkpoint"):
+                train_pytorch_regressor(
+                    model,
+                    X_tr,
+                    y_tr,
+                    X_va,
+                    y_va,
+                    learning_rate=1e-3,
+                    batch_size=3,
+                    max_epochs=0,
+                    patience=2,
+                    seed=42,
+                    config=cfg,
+                )
+
+    def test_predict_raises_on_non_finite_predictions(self) -> None:
+        X = np.ones((5, 4, 3), dtype=np.float32)
+        model = torch.nn.Sequential(torch.nn.Flatten(), torch.nn.Linear(12, 1))
+        with torch.no_grad():
+            model[1].weight.zero_()
+            model[1].bias.fill_(2.5)
+
+        preds = predict_dl_model(model, X, batch_size=2)
+        self.assertEqual(preds.dtype, np.float64)
+        self.assertEqual(preds.shape, (5,))
+        np.testing.assert_allclose(preds, np.full((5,), 2.5, dtype=np.float64))
+
+        for bad_val in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(bad_val=bad_val):
+                with torch.no_grad():
+                    model[1].bias.fill_(bad_val)
+                with self.assertRaisesRegex(ValueError, "Non-finite"):
+                    predict_dl_model(model, X, batch_size=2)
+
+    def test_train_restores_best_finite_checkpoint(self) -> None:
+        class _BiasOnlyRegressor(torch.nn.Module):
+            def __init__(self) -> None:
+                super().__init__()
+                self.bias = torch.nn.Parameter(torch.tensor([0.0], dtype=torch.float32))
+
+            def forward(self, x: torch.Tensor) -> torch.Tensor:
+                return x[:, 0, :1] * 0.0 + self.bias
+
+        cfg = {"models": {"force_cpu": True}}
+        X_tr = np.ones((4, 4, 3), dtype=np.float32)
+        y_tr = np.full((4,), 10.0, dtype=np.float32)
+        X_va = np.ones((4, 4, 3), dtype=np.float32)
+        y_va = np.full((4,), 1.0, dtype=np.float32)
+
+        model = _BiasOnlyRegressor()
+        trained, meta = train_pytorch_regressor(
+            model,
+            X_tr,
+            y_tr,
+            X_va,
+            y_va,
+            learning_rate=1.0,
+            batch_size=4,
+            max_epochs=4,
+            patience=3,
+            seed=42,
+            config=cfg,
+        )
+        self.assertEqual(meta["epochs_ran"], 4)
+        self.assertLess(meta["best_val_mse"], 1e-6)
+        self.assertGreater(meta["history"][-1]["val_loss"], 1.0)
+        self.assertAlmostEqual(float(trained.bias.item()), 1.0, places=4)
+        preds = predict_dl_model(trained, X_va, batch_size=2)
+        np.testing.assert_allclose(preds, np.ones((4,), dtype=np.float64), atol=1e-4)

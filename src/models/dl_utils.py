@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import math
 import time
 from typing import Any, Callable
 
@@ -81,7 +82,7 @@ def train_pytorch_regressor(
     y_val_t = torch.tensor(y_val, dtype=torch.float32, device=device).unsqueeze(-1)
 
     best_val_loss = float("inf")
-    best_state = copy.deepcopy(model.state_dict())
+    best_state: dict[str, Any] | None = None
     epochs_no_improve = 0
     history: list[dict[str, float]] = []
 
@@ -99,19 +100,38 @@ def train_pytorch_regressor(
             loss = criterion(preds, yb)
             if l2_fn is not None:
                 loss = loss + l2_fn(model)
+            batch_loss = float(loss.item())
+            if not math.isfinite(batch_loss):
+                raise ValueError(
+                    f"Non-finite training loss ({batch_loss}) detected at epoch {epoch}."
+                )
             loss.backward()
             optimizer.step()
-            train_losses.append(float(loss.item()))
+            train_losses.append(batch_loss)
+
+        if not train_losses:
+            raise ValueError(
+                f"Non-finite training loss (no training batches, n_train={n_train}) at epoch {epoch}."
+            )
+        train_loss = float(np.mean(train_losses))
+        if not math.isfinite(train_loss):
+            raise ValueError(
+                f"Non-finite training loss ({train_loss}) detected at epoch {epoch}."
+            )
 
         model.eval()
         with torch.no_grad():
             val_preds = model(X_val_t)
             val_loss = float(criterion(val_preds, y_val_t).item())
 
-        train_loss = float(np.mean(train_losses)) if train_losses else float("nan")
+        if not math.isfinite(val_loss):
+            raise ValueError(
+                f"Non-finite validation loss ({val_loss}) detected at epoch {epoch}."
+            )
+
         history.append({"epoch": epoch, "train_loss": train_loss, "val_loss": val_loss})
 
-        if val_loss < best_val_loss - 1e-8:
+        if math.isfinite(val_loss) and val_loss < best_val_loss - 1e-8:
             best_val_loss = val_loss
             best_state = copy.deepcopy(model.state_dict())
             epochs_no_improve = 0
@@ -119,6 +139,11 @@ def train_pytorch_regressor(
             epochs_no_improve += 1
             if epochs_no_improve >= int(patience):
                 break
+
+    if best_state is None or not math.isfinite(best_val_loss):
+        raise ValueError(
+            "Training finished without obtaining a valid checkpoint with finite validation loss."
+        )
 
     model.load_state_dict(best_state)
     elapsed = time.perf_counter() - t0
@@ -135,7 +160,8 @@ def predict_dl_model(model: nn.Module, X: np.ndarray, *, batch_size: int = 256) 
     """Run batched inference on a PyTorch sequence model."""
     if len(X) == 0:
         return np.empty((0,), dtype=np.float64)
-    device = next(model.parameters()).device
+    first_param = next(model.parameters(), None)
+    device = first_param.device if first_param is not None else torch.device("cpu")
     model.eval()
     preds: list[np.ndarray] = []
     with torch.no_grad():
@@ -143,7 +169,13 @@ def predict_dl_model(model: nn.Module, X: np.ndarray, *, batch_size: int = 256) 
             xb = torch.tensor(X[start : start + int(batch_size)], dtype=torch.float32, device=device)
             out = model(xb).squeeze(-1).detach().cpu().numpy()
             preds.append(np.atleast_1d(out))
-    return np.concatenate(preds, axis=0).astype(np.float64)
+    result = np.concatenate(preds, axis=0).astype(np.float64)
+    if not np.all(np.isfinite(result)):
+        n_bad = int(np.sum(~np.isfinite(result)))
+        raise ValueError(
+            f"Non-finite values (NaN or Inf) detected in model predictions ({n_bad}/{len(result)} predictions)."
+        )
+    return result
 
 
 def run_dl_condition(
