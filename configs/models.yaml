@@ -37,7 +37,9 @@ protocol:
     cv_folds: 5
 
   # Handling missing meteorological covariates (e.g., AQMS 1224 missing wind)
-  # "drop_incomplete_windows" | "none"
+  # Strategy C ("spatial_train_median") is primary so all 8 sensors are retained;
+  # Strategy A ("none" + "drop_incomplete_windows") is preserved for sensitivity.
+  meteorology_imputation: "spatial_train_median"  # "spatial_train_median" | "none"
   covariate_na_policy: "drop_incomplete_windows"
 
   # Target scaling for Table 8 comparison
@@ -49,6 +51,7 @@ models:
   dl_framework: "pytorch"  # "pytorch" (local CUDA RTX 3050) | "tensorflow"
 
   rf:
+    search_mode: "exhaustive"  # "exhaustive" (960 combos) | "staged"
     n_jobs: -1
     param_grid:
       n_estimators: [50, 100, 200, 300, 500, 800, 1000, 2000]

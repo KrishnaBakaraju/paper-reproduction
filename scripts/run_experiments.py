@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import platform
 import sys
+import time
 import traceback
+import tracemalloc
 from pathlib import Path
 from typing import Any
 
@@ -92,6 +95,8 @@ def execute_single_run(
         return {"run_id": run_id, "status": "skipped_completed"}
 
     try:
+        t_start = time.perf_counter()
+        tracemalloc.start()
         if model_name in ("rf", "xgboost"):
             preds_df, metrics_df, train_meta = run_classical_condition(
                 raw_df,
@@ -147,6 +152,11 @@ def execute_single_run(
         else:
             raise ValueError(f"Unsupported model_name={model_name!r}")
 
+        _, peak_bytes = tracemalloc.get_traced_memory()
+        tracemalloc.stop()
+        wall_seconds = round(time.perf_counter() - t_start, 3)
+        peak_memory_mb = round(peak_bytes / (1024 * 1024), 2)
+
         save_predictions(preds_df, pred_path)
         metric_row = metrics_df.iloc[0].to_dict() if not metrics_df.empty else {
             "model": model_name,
@@ -162,6 +172,8 @@ def execute_single_run(
         metric_row["run_id"] = run_id
         metric_row["scale"] = scale
         metric_row["execution_mode"] = execution_mode
+        metric_row["wall_seconds"] = wall_seconds
+        metric_row["peak_memory_mb"] = peak_memory_mb
         upsert_metrics_row(metric_row, metrics_csv)
 
         # Strip per-epoch history if large; keep summary
@@ -177,6 +189,8 @@ def execute_single_run(
                 "availability": float(availability),
                 "scale": scale,
                 "seed": int(seed),
+                "wall_seconds": wall_seconds,
+                "peak_memory_mb": peak_memory_mb,
                 "n_predictions": int(len(preds_df)),
                 "metrics": metric_row,
                 "train_meta": log_meta,
@@ -184,9 +198,11 @@ def execute_single_run(
                 "predictions_path": str(pred_path),
             },
         )
-        logger.info("Completed %s | RMSE=%.4f n=%s", run_id, metric_row["RMSE"], metric_row["n_samples"])
+        logger.info("Completed %s | RMSE=%.4f n=%s (%.1fs)", run_id, metric_row["RMSE"], metric_row["n_samples"], wall_seconds)
         return {"run_id": run_id, "status": "completed", "metrics": metric_row}
     except Exception as exc:
+        if tracemalloc.is_tracing():
+            tracemalloc.stop()
         save_run_log(
             log_path,
             {
@@ -284,9 +300,41 @@ def main() -> None:
     parser.add_argument("--synthetic", action="store_true", help="Use synthetic dataset for smoke testing")
     parser.add_argument("--max-sensors", type=int, default=None, help="Optional sensor cap for pilot/smoke")
     parser.add_argument("--outputs-dir", default=None, help="Optional outputs directory override")
+    parser.add_argument("--meteo-imputation", default=None, choices=["spatial_train_median", "none"])
+    parser.add_argument("--ab-qc", action="store_true", help="Enable A/B spike QC (|A-B|<=50, <=500)")
+    parser.add_argument("--search-mode", default=None, choices=["exhaustive", "staged"])
+    parser.add_argument("--cv-folds", type=int, default=None)
+    parser.add_argument("--max-rf-candidates", type=int, default=None)
+    parser.add_argument("--max-xgb-candidates", type=int, default=None)
+    parser.add_argument("--dl-max-epochs", type=int, default=None)
+    parser.add_argument("--dl-patience", type=int, default=None)
     parser.add_argument("--overwrite", action="store_true", help="Re-run even if already completed")
     parser.add_argument("--dry-run", action="store_true", help="List planned runs without executing")
     args = parser.parse_args()
+
+    cfg = copy.deepcopy(load_config())
+    if args.meteo_imputation is not None:
+        cfg["protocol"]["meteorology_imputation"] = args.meteo_imputation
+    if args.ab_qc:
+        cfg["protocol"]["ab_qc_max_diff"] = 50.0
+        cfg["protocol"]["ab_qc_max_pm25"] = 500.0
+    if args.search_mode is not None:
+        cfg["models"]["rf"]["search_mode"] = args.search_mode
+        cfg["models"]["xgboost"]["search_mode"] = args.search_mode
+    if args.cv_folds is not None:
+        cfg["protocol"]["split"]["cv_folds"] = int(args.cv_folds)
+    if args.max_rf_candidates is not None:
+        cfg["models"]["rf"]["max_staged_candidates"] = int(args.max_rf_candidates)
+        # In staged exploratory mode, cap RF n_estimators to <= 200 to keep laptop runtime tractable
+        cfg["models"]["rf"]["param_grid"]["n_estimators"] = [50, 100, 200]
+    if args.max_xgb_candidates is not None:
+        cfg["models"]["xgboost"]["max_staged_candidates"] = int(args.max_xgb_candidates)
+    if args.dl_max_epochs is not None:
+        for m in ("cnn", "lstm", "lstm_am"):
+            cfg["models"][m]["max_epochs"] = int(args.dl_max_epochs)
+    if args.dl_patience is not None:
+        for m in ("cnn", "lstm", "lstm_am"):
+            cfg["models"][m]["early_stopping_patience"] = int(args.dl_patience)
 
     models = list(ALL_MODELS) if args.models == ["all"] else args.models
     imputations = list(ALL_IMPUTATIONS) if args.imputations == ["all"] else args.imputations
@@ -295,7 +343,9 @@ def main() -> None:
         if args.availabilities == ["all"]
         else [float(a) for a in args.availabilities]
     )
-    mode = "synthetic_smoke" if args.synthetic else "standard"
+    mode = "synthetic_smoke" if args.synthetic else (
+        "staged_exploratory" if args.search_mode == "staged" else "standard"
+    )
     results = run_matrix(
         models=models,
         imputations=imputations,
@@ -307,6 +357,7 @@ def main() -> None:
         outputs_dir=args.outputs_dir,
         overwrite=args.overwrite,
         dry_run=args.dry_run,
+        config_override=cfg,
         execution_mode=mode,
     )
     summary = {s: sum(1 for r in results if r["status"] == s) for s in sorted({r["status"] for r in results})}

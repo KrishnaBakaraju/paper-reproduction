@@ -1,0 +1,4 @@
+method_a,method_b,wilcoxon_stat,p_raw,mean_diff_a_minus_b,rank_biserial_r,p_holm
+none,knn,0.0,0.0625,-29.726587718600534,-1.0,0.1875
+none,kriging,0.0,0.0625,-28.534059362521184,-1.0,0.1875
+none,mean,0.0,0.0625,-29.306287294860546,-1.0,0.1875

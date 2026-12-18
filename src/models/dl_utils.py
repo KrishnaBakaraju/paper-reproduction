@@ -72,11 +72,10 @@ def train_pytorch_regressor(
     optimizer = torch.optim.Adam(model.parameters(), lr=float(learning_rate))
     criterion = nn.MSELoss()
 
-    train_ds = TensorDataset(
-        torch.tensor(X_train, dtype=torch.float32),
-        torch.tensor(y_train, dtype=torch.float32).unsqueeze(-1),
-    )
-    train_loader = DataLoader(train_ds, batch_size=int(batch_size), shuffle=True)
+    X_train_t = torch.tensor(X_train, dtype=torch.float32, device=device)
+    y_train_t = torch.tensor(y_train, dtype=torch.float32, device=device).unsqueeze(-1)
+    n_train = int(X_train_t.shape[0])
+    bs = int(batch_size)
 
     X_val_t = torch.tensor(X_val, dtype=torch.float32, device=device)
     y_val_t = torch.tensor(y_val, dtype=torch.float32, device=device).unsqueeze(-1)
@@ -90,9 +89,11 @@ def train_pytorch_regressor(
     for epoch in range(1, int(max_epochs) + 1):
         model.train()
         train_losses: list[float] = []
-        for xb, yb in train_loader:
-            xb = xb.to(device)
-            yb = yb.to(device)
+        perm = torch.randperm(n_train, device=device)
+        for start in range(0, n_train, bs):
+            idx = perm[start : start + bs]
+            xb = X_train_t[idx]
+            yb = y_train_t[idx]
             optimizer.zero_grad()
             preds = model(xb)
             loss = criterion(preds, yb)
@@ -182,6 +183,32 @@ def run_dl_condition(
     tr_idx = (meta_all["split"] == "train").to_numpy()
     va_idx = (meta_all["split"] == "validation").to_numpy()
     te_idx = (meta_all["split"] == "test").to_numpy()
+
+    if int(tr_idx.sum()) < 2 or int(va_idx.sum()) == 0 or int(te_idx.sum()) == 0:
+        empty_preds = pd.DataFrame(columns=list(PREDICTION_COLUMNS))
+        empty_metrics = pd.DataFrame(
+            [
+                {
+                    "model": model_name,
+                    "imputation": imputation_method,
+                    "availability": float(availability),
+                    "run_seed": int(seed),
+                    "split": "test",
+                    "MAE": float("nan"),
+                    "RMSE": float("nan"),
+                    "R2": float("nan"),
+                    "n_samples": 0,
+                }
+            ]
+        )
+        return empty_preds, empty_metrics, {
+            "model": model_name,
+            "empty_windows": True,
+            "n_train_windows": int(tr_idx.sum()),
+            "n_val_windows": int(va_idx.sum()),
+            "n_test_windows": int(te_idx.sum()),
+            "seed": int(seed),
+        }
 
     mean, std = fit_sequence_scaler(X_all[tr_idx])
     X_train = transform_sequences(X_all[tr_idx], mean, std)

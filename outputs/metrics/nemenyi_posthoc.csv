@@ -1,0 +1,4 @@
+method_a,method_b,avg_rank_a,avg_rank_b,rank_diff,critical_difference,significant_at_alpha,p_nemenyi
+none,knn,1.0,3.6,2.6,2.0976056585788987,True,0.007912809155711575
+none,kriging,1.0,2.0,1.0,2.0976056585788987,False,0.6110608111463284
+none,mean,1.0,3.4,2.4,2.0976056585788987,True,0.01732515489108133

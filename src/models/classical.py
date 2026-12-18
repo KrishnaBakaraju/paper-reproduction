@@ -70,34 +70,62 @@ def train_rf(
             },
         )
     )
+    search_mode = str(rf_cfg.get("search_mode", "exhaustive"))
     n_jobs = int(rf_cfg.get("n_jobs", -1))
     cv = _get_cv_splitter(config)
 
-    base = RandomForestRegressor(random_state=seed, n_jobs=n_jobs)
-    search = GridSearchCV(
-        estimator=base,
-        param_grid=param_grid,
-        scoring="neg_root_mean_squared_error",
-        cv=cv,
-        n_jobs=1,  # parallelism handled inside RandomForestRegressor
-        refit=True,
-    )
     X_arr = np.asarray(X_train, dtype=np.float64)
     y_arr = np.asarray(y_train, dtype=np.float64)
-
     t0 = time.perf_counter()
-    search.fit(X_arr, y_arr)
-    elapsed = time.perf_counter() - t0
 
+    if search_mode == "exhaustive" or _grid_size(param_grid) <= 24:
+        base = RandomForestRegressor(random_state=seed, n_jobs=n_jobs)
+        search = GridSearchCV(
+            estimator=base,
+            param_grid=param_grid,
+            scoring="neg_root_mean_squared_error",
+            cv=cv,
+            n_jobs=1,
+            refit=True,
+        )
+        search.fit(X_arr, y_arr)
+        best_estimator = search.best_estimator_
+        best_params = dict(search.best_params_)
+        best_cv_rmse = float(-search.best_score_)
+        n_evaluated = _grid_size(param_grid)
+    elif search_mode == "staged":
+        candidates = _staged_xgb_candidates(param_grid, max_stage1=int(rf_cfg.get("max_staged_candidates", 12)))
+        best_params = candidates[0]
+        best_cv_rmse = float("inf")
+        for params in candidates:
+            fold_rmses: list[float] = []
+            for tr_idx, va_idx in cv.split(X_arr):
+                est = RandomForestRegressor(random_state=seed, n_jobs=n_jobs, **params)
+                est.fit(X_arr[tr_idx], y_arr[tr_idx])
+                preds = est.predict(X_arr[va_idx])
+                fold_rmses.append(float(np.sqrt(np.mean((preds - y_arr[va_idx]) ** 2))))
+            mean_rmse = float(np.mean(fold_rmses))
+            if mean_rmse < best_cv_rmse:
+                best_cv_rmse = mean_rmse
+                best_params = dict(params)
+        best_estimator = RandomForestRegressor(random_state=seed, n_jobs=n_jobs, **best_params)
+        best_estimator.fit(X_arr, y_arr)
+        n_evaluated = len(candidates)
+    else:
+        raise ValueError(f"Unsupported rf search_mode={search_mode!r}.")
+
+    elapsed = time.perf_counter() - t0
     meta = {
         "model": "rf",
-        "best_params": dict(search.best_params_),
-        "best_cv_rmse": float(-search.best_score_),
+        "search_mode": search_mode,
+        "best_params": best_params,
+        "best_cv_rmse": best_cv_rmse,
         "grid_candidates": _grid_size(param_grid),
+        "candidates_evaluated": n_evaluated,
         "train_seconds": round(elapsed, 3),
         "seed": seed,
     }
-    return search.best_estimator_, meta
+    return best_estimator, meta
 
 
 def _staged_xgb_candidates(param_grid: dict[str, list[Any]], max_stage1: int = 24) -> list[dict[str, Any]]:
@@ -283,6 +311,30 @@ def run_classical_condition(
     y_train_orig = y_all.loc[train_mask].to_numpy(dtype=np.float64)
     X_test = X_all.loc[test_mask].reset_index(drop=True)
     meta_test = meta_all.loc[test_mask].reset_index(drop=True)
+
+    if len(X_train) < 5 or len(X_test) == 0:
+        empty_preds = pd.DataFrame(columns=list(PREDICTION_COLUMNS))
+        empty_metrics = pd.DataFrame(
+            [
+                {
+                    "model": model_name,
+                    "imputation": imputation_method,
+                    "availability": float(availability),
+                    "run_seed": int(seed),
+                    "split": "test",
+                    "MAE": float("nan"),
+                    "RMSE": float("nan"),
+                    "R2": float("nan"),
+                    "n_samples": 0,
+                }
+            ]
+        )
+        return empty_preds, empty_metrics, {
+            "model": model_name,
+            "empty_windows": True,
+            "n_train_windows": int(len(X_train)),
+            "n_test_windows": int(len(X_test)),
+        }
 
     offset = float(cfg.get("protocol", {}).get("target_transform", {}).get("log_offset", 1.0))
     if scale == "log_duan":

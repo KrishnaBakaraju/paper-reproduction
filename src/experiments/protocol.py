@@ -67,6 +67,58 @@ def split_chronological(
     return labels
 
 
+def impute_meteorology_leakage_safe(
+    df: pd.DataFrame,
+    split_series: pd.Series | None = None,
+) -> pd.DataFrame:
+    """Impute missing meteorological covariates without test-to-train leakage.
+
+    1. Contemporaneous per-timestamp spatial mean across available AQMS stations
+       at the exact same timestamp ``t`` (circular mean via sin/cos for
+       ``wind_direction_deg``).
+    2. Fallback for hours where all stations are missing: training-split median
+       (or training-split circular mean for ``wind_direction_deg``).
+    """
+    out = df.copy(deep=True)
+    if split_series is not None:
+        aligned_splits = split_series.reindex(out.index)
+        train_mask = aligned_splits == "train"
+        if not bool(train_mask.any()):
+            train_mask = pd.Series(True, index=out.index)
+    else:
+        train_mask = pd.Series(True, index=out.index)
+
+    for col in ("temperature_c", "relative_humidity_pct", "wind_speed_mps"):
+        if col in out.columns and out[col].isna().any():
+            ts_mean = out.groupby("timestamp", sort=False)[col].transform("mean")
+            out[col] = out[col].fillna(ts_mean)
+            if out[col].isna().any():
+                tr_med = float(out.loc[train_mask, col].median())
+                if np.isfinite(tr_med):
+                    out[col] = out[col].fillna(tr_med)
+
+    if "wind_direction_deg" in out.columns and out["wind_direction_deg"].isna().any():
+        rad = np.deg2rad(out["wind_direction_deg"])
+        sin_col = pd.Series(np.sin(rad), index=out.index)
+        cos_col = pd.Series(np.cos(rad), index=out.index)
+        ts_sin = sin_col.groupby(out["timestamp"], sort=False).transform("mean")
+        ts_cos = cos_col.groupby(out["timestamp"], sort=False).transform("mean")
+        ts_deg = (np.rad2deg(np.arctan2(ts_sin, ts_cos)) + 360.0) % 360.0
+        # Only fill where both ts_sin and ts_cos are finite
+        valid_ts = ts_sin.notna() & ts_cos.notna()
+        out.loc[out["wind_direction_deg"].isna() & valid_ts, "wind_direction_deg"] = ts_deg[
+            out["wind_direction_deg"].isna() & valid_ts
+        ]
+        if out["wind_direction_deg"].isna().any():
+            tr_valid = train_mask & out["wind_direction_deg"].notna()
+            if bool(tr_valid.any()):
+                tr_rad = np.deg2rad(out.loc[tr_valid, "wind_direction_deg"])
+                tr_deg = float((np.rad2deg(np.arctan2(np.sin(tr_rad).mean(), np.cos(tr_rad).mean())) + 360.0) % 360.0)
+                out["wind_direction_deg"] = out["wind_direction_deg"].fillna(tr_deg)
+
+    return out
+
+
 def run_leakage_safe_imputation(
     masked_df: pd.DataFrame,
     method: str,
@@ -76,6 +128,17 @@ def run_leakage_safe_imputation(
 ) -> pd.DataFrame:
     """Apply imputation while preventing train/test Kriging variogram leakage."""
     validate_processed_data(masked_df, stage="masked")
+    meteo_policy = str(config.get("protocol", {}).get("meteorology_imputation", "none"))
+    if meteo_policy == "spatial_train_median":
+        work_df = impute_meteorology_leakage_safe(masked_df, split_series=split_series)
+    elif meteo_policy == "none":
+        work_df = masked_df
+    else:
+        raise ValueError(
+            f"Unsupported meteorology_imputation={meteo_policy!r}; "
+            "expected 'none' or 'spatial_train_median'."
+        )
+
     kriging_fit = (
         config.get("missingness", {})
         .get("imputation", {})
@@ -84,16 +147,16 @@ def run_leakage_safe_imputation(
     )
 
     if split_series is not None and method == "kriging" and kriging_fit == "pooled_empirical_ols":
-        aligned_splits = split_series.reindex(masked_df.index)
+        aligned_splits = split_series.reindex(work_df.index)
         parts: list[pd.DataFrame] = []
         for split_name in ("train", "validation", "test"):
-            subset = masked_df[aligned_splits == split_name]
+            subset = work_df[aligned_splits == split_name]
             if not subset.empty:
                 parts.append(impute_pm25(subset, method=method, config=config))
         imputed = pd.concat(parts, axis=0).sort_values(["sensor_id", "timestamp"], kind="mergesort")
-        imputed = imputed.reindex(masked_df.index)
+        imputed = imputed.reindex(work_df.index)
     else:
-        imputed = impute_pm25(masked_df, method=method, config=config)
+        imputed = impute_pm25(work_df, method=method, config=config)
 
     validate_processed_data(imputed, stage="imputed")
     return imputed

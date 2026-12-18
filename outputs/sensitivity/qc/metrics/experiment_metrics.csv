@@ -1,0 +1,6 @@
+model,imputation,availability,run_seed,split,MAE,RMSE,R2,n_samples,run_id,scale,execution_mode,wall_seconds,peak_memory_mb
+rf,mean,0.9,42,test,2.217869483448055,4.250561055449433,0.9130896271667636,24847,rf__mean__avail90__scale-original__seed42,original,staged_exploratory,110.57,339.64
+xgboost,mean,0.9,42,test,2.1654976781257207,4.24880072826929,0.9131615983770393,24847,xgboost__mean__avail90__scale-original__seed42,original,staged_exploratory,46.867,339.56
+cnn,mean,0.9,42,test,3.269338351710009,5.640249229094371,0.8469703147284144,24847,cnn__mean__avail90__scale-original__seed42,original,staged_exploratory,69.923,639.85
+lstm,mean,0.9,42,test,2.3549539437307248,4.300539517721412,0.9110338123136836,24847,lstm__mean__avail90__scale-original__seed42,original,staged_exploratory,384.351,640.08
+lstm_am,mean,0.9,42,test,2.5263298916501022,4.351124238155356,0.9089285894311954,24847,lstm_am__mean__avail90__scale-original__seed42,original,staged_exploratory,381.332,639.82

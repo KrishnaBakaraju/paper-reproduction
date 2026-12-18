@@ -38,5 +38,5 @@ data/processed/*
 # synthetic integration dataset remains available for software testing.
 
 # Experiment outputs and logs
-outputs/predictions/
-outputs/logs/
+outputs/**/predictions/
+outputs/**/logs/
