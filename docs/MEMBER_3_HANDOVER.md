@@ -181,3 +181,51 @@ saved metrics (`MAE=7.167049`, `RMSE=53.156436`, `R2=0.143850`) exactly match
 metrics recomputed from its 26,223 saved predictions. Its RMSE is dominated by
 the 54 high-target rows; excluding them gives `MAE=5.038243`,
 `RMSE=15.214922`, and `R2=0.329807`.
+
+## Per-sensor results and software versions
+
+Full per-sensor table: `docs/member_3_per_sensor_metrics.csv`. The table below is the
+unweighted mean over sensors. It is our own summary, not a confirmed
+copy of the paper's aggregation.
+
+| model | availability | method | log | MAE | RMSE | R2 |
+|---|---:|---|---|---:|---:|---:|
+| rf | 0.3 | knn | yes | 6.2167 | 26.3675 | 0.6433 |
+| xgboost | 0.3 | knn | yes | 6.4940 | 26.3806 | 0.6355 |
+| rf | 0.3 | kriging | yes | 7.1286 | 28.1294 | 0.5336 |
+| xgboost | 0.3 | kriging | yes | 6.4575 | 27.0528 | 0.5963 |
+| rf | 0.3 | mean | yes | 7.5679 | 28.6327 | 0.4921 |
+| xgboost | 0.3 | mean | yes | 6.7982 | 27.2504 | 0.5791 |
+| rf | 0.3 | none | no | 11.5447 | 29.5363 | 0.4384 |
+| xgboost | 0.3 | none | no | 9.3877 | 29.8809 | 0.4319 |
+| rf | 0.3 | none | yes | 7.5729 | 28.0798 | 0.5352 |
+| xgboost | 0.3 | none | yes | 7.0348 | 26.3728 | 0.6084 |
+| rf | 0.6 | knn | yes | 5.7278 | 25.5269 | 0.6821 |
+| xgboost | 0.6 | knn | yes | 5.6961 | 24.5648 | 0.6975 |
+| rf | 0.6 | kriging | yes | 5.8016 | 25.6907 | 0.6733 |
+| xgboost | 0.6 | kriging | yes | 5.5576 | 24.7039 | 0.7002 |
+| rf | 0.6 | mean | yes | 5.9900 | 26.0096 | 0.6561 |
+| xgboost | 0.6 | mean | yes | 5.4448 | 24.5511 | 0.7124 |
+| rf | 0.6 | none | no | 8.6188 | 25.1292 | 0.6469 |
+| xgboost | 0.6 | none | no | 7.2901 | 26.5148 | 0.6316 |
+| rf | 0.6 | none | yes | 6.2268 | 25.9718 | 0.6518 |
+| xgboost | 0.6 | none | yes | 5.5228 | 23.0935 | 0.7443 |
+| rf | 0.9 | knn | yes | 5.4997 | 25.0513 | 0.6972 |
+| xgboost | 0.9 | knn | yes | 4.7861 | 22.2045 | 0.7749 |
+| rf | 0.9 | kriging | yes | 5.5505 | 25.1065 | 0.6944 |
+| xgboost | 0.9 | kriging | yes | 4.8250 | 22.3010 | 0.7705 |
+| rf | 0.9 | mean | yes | 5.5380 | 25.1077 | 0.6940 |
+| xgboost | 0.9 | mean | yes | 4.7631 | 21.9972 | 0.7745 |
+| rf | 0.9 | none | no | 7.0272 | 22.1043 | 0.7354 |
+| xgboost | 0.9 | none | no | 5.4783 | 21.7467 | 0.7457 |
+| rf | 0.9 | none | yes | 5.5862 | 25.0898 | 0.6938 |
+| xgboost | 0.9 | none | yes | 4.5955 | 20.4119 | 0.7933 |
+
+Software versions in Member 3's environment when this report was made
+(the saved runs did not record versions themselves):
+
+- python: 3.10.0
+- numpy: 2.2.6
+- pandas: 2.3.3
+- scikit-learn: 1.7.2
+- xgboost: 3.1.1

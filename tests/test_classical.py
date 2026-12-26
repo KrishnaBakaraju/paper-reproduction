@@ -20,6 +20,8 @@ from src.classical import (
     build_ml_features,
     load_classical_config,
     make_time_ordered_folds,
+    predict_model,
+    software_versions,
     run_classical_experiment,
     save_classical_experiment,
 )
@@ -353,6 +355,35 @@ class TestSmallSyntheticClassicalRun(unittest.TestCase):
             manifest = (output / "run_manifest.json").read_text(encoding="utf-8")
             self.assertIn('"cross_validation_skipped": true', manifest)
             self.assertIn('"log_transform": false', manifest)
+
+
+class TestPredictAndReport(unittest.TestCase):
+    def test_predict_model_returns_raw_output_as_array(self) -> None:
+        class Stub:
+            def predict(self, X):
+                return [1, 2]
+
+        out = predict_model(Stub(), np.zeros((2, 1)))
+        self.assertEqual(out.dtype, np.float64)
+        np.testing.assert_array_equal(out, [1.0, 2.0])
+        self.assertIn("xgboost", software_versions())
+
+    def test_per_sensor_metrics_keeps_sensors_separate(self) -> None:
+        from scripts.report_classical_results import per_sensor_metrics
+
+        table = per_sensor_metrics(
+            pd.DataFrame(
+                {
+                    "model": ["rf"] * 4,
+                    "sensor_id": ["a", "a", "b", "b"],
+                    "y_true": [1.0, 3.0, 1.0, 3.0],
+                    "y_pred": [1.0, 3.0, 2.0, 2.0],
+                }
+            )
+        ).set_index("sensor_id")
+        self.assertEqual(table.loc["a", "RMSE"], 0.0)
+        self.assertEqual(table.loc["b", "RMSE"], 1.0)
+        self.assertEqual(table.loc["b", "R2"], 0.0)
 
 
 if __name__ == "__main__":

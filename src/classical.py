@@ -6,11 +6,14 @@ from copy import deepcopy
 import json
 import math
 from pathlib import Path
+import platform
 import time
 from typing import Any, Callable, Sequence
 
 import numpy as np
 import pandas as pd
+import sklearn
+import xgboost
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import ParameterGrid, TimeSeriesSplit
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
@@ -673,6 +676,22 @@ def train_xgboost(
     )
 
 
+def predict_model(model: Any, X: pd.DataFrame | np.ndarray) -> np.ndarray:
+    """Return the fitted model's raw output (log scale if trained on log1p)."""
+    return np.asarray(model.predict(X), dtype=np.float64)
+
+
+def software_versions() -> dict[str, str]:
+    """Return the Python and library versions of the current environment."""
+    return {
+        "python": platform.python_version(),
+        "numpy": np.__version__,
+        "pandas": pd.__version__,
+        "scikit-learn": sklearn.__version__,
+        "xgboost": xgboost.__version__,
+    }
+
+
 def _inverse_log_prediction(
     prediction: np.ndarray,
     smearing_factor: float,
@@ -726,12 +745,12 @@ def _fit_predict_fold(
             log_transform=log_transform,
         )
     smear = (
-        _duan_smearing_factor(fit_y, model.predict(fit_x))
+        _duan_smearing_factor(fit_y, predict_model(model, fit_x))
         if log_transform
         else 1.0
     )
     val_pred = _inverse_log_prediction(
-        model.predict(val_x), smear, log_transform=log_transform
+        predict_model(model, val_x), smear, log_transform=log_transform
     )
     rmse = float(np.sqrt(mean_squared_error(val_y, val_pred)))
     return rmse, {
@@ -849,7 +868,7 @@ def _final_fit(
 
     if log_transform:
         # Smearing is estimated exclusively from rows in the chronological training split.
-        log_predictions = np.asarray(model.predict(X_train), dtype=np.float64)
+        log_predictions = predict_model(model, X_train)
         smear = _duan_smearing_factor(target, log_predictions)
     else:
         smear = 1.0
@@ -1068,7 +1087,7 @@ def run_classical_experiment(
         test_predictions = timed_step(
             f"predict {model_name}",
             lambda: _inverse_log_prediction(
-                np.asarray(model.predict(X.iloc[test_positions]), dtype=np.float64),
+                predict_model(model, X.iloc[test_positions]),
                 smear,
                 log_transform=log_transform,
             ),
@@ -1212,6 +1231,7 @@ def save_classical_experiment(
         "kriging_fit_scope": result["kriging_fit_scope"],
         "strict_test_leakage_free": not result["split"]["has_temporal_overlap"],
         "run_signature": result.get("run_signature"),
+        "software_versions": software_versions(),
     }
     (destination / "run_manifest.json").write_text(
         json.dumps(manifest, indent=2, sort_keys=True, default=str) + "\n",
