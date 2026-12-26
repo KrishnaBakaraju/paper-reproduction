@@ -229,3 +229,6 @@ Software versions in Member 3's environment when this report was made
 - pandas: 2.3.3
 - scikit-learn: 1.7.2
 - xgboost: 3.1.1
+
+## Update
+5-fold CV was run later with the same fixed settings (no grid search): docs/member_3_cv_results.csv. See also docs/MEMBER_3_XGBOOST_CHECK.md.
